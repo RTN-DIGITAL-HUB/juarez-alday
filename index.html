@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>document.documentElement.classList.add('js')</script>
+<script>(function(d){d.classList.add('js');try{if(CSS.supports('animation-timeline','view()')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('sda')}catch(e){}})(document.documentElement)</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Consulta de evaluación · Centro Juárez Alday</title>
@@ -427,6 +427,46 @@ footer p{margin:0 0 6px}
  .hero .micro{text-align:left;max-width:420px}
  .js .tx .pc{transform:none;opacity:1}
 }
+
+/* ===== v8 · 1) animaciones atadas al scroll, nativas del navegador (Chrome 115+, Safari 26+).
+   Sin soporte o con movimiento reducido no hay clase .sda y queda la versión con JavaScript ===== */
+@keyframes prog{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes heroout{to{translate:0 -10%;scale:.93;opacity:.35}}
+@keyframes hbgout{to{opacity:.25}}
+@keyframes thread{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes lit{from{opacity:.22}to{opacity:1}}
+@keyframes focus{0%,100%{scale:.9;opacity:.45}35%,65%{scale:1;opacity:1}}
+/* overflow:hidden convierte la sección en contenedor de scroll y frena la línea de tiempo: clip recorta igual sin hacerlo */
+.sda .hero,.sda .protos{overflow:clip}
+.sda .top::after{transform:none;animation:prog linear both;animation-timeline:scroll(root)}
+.sda .hero .vid{animation:lift 1.1s .35s var(--ease) both,heroout linear both;animation-timeline:auto,view();animation-range:normal,exit 0% exit 100%}
+.sda .hbg{animation:hbgout linear both;animation-timeline:view();animation-range:exit 0% exit 100%}
+.sda .thr::after{transition:none;animation:thread linear both;animation-timeline:view();animation-range:entry 0% cover 30%}
+.sda .hl{view-timeline:--hl}
+.sda .hl .w{transition:none;animation:lit linear both;animation-timeline:--hl;animation-range:cover calc(16% + var(--i)*var(--s)) cover calc(22% + var(--i)*var(--s))}
+.sda .tx .pc,.sda .tx .pc.on{transform:none;opacity:1}
+.sda .tx.in .pc{animation:cardin 1s cubic-bezier(.7,0,.2,1) both,focus linear both;animation-delay:calc(var(--k)*90ms),0s;animation-timeline:auto,view(inline);animation-range:normal,cover 0% cover 100%}
+
+/* ===== v8 · 2) transiciones del formulario (View Transitions): la respuesta vuela a su etiqueta y la pregunta se desliza ===== */
+::view-transition-old(root),::view-transition-new(root){animation:none}
+#quiz .qbody{view-transition-name:qbody}
+#quiz .prog i{view-transition-name:qprog}
+.qbody.vt{animation:none}
+::view-transition-group(qprog){animation-duration:.5s;animation-timing-function:var(--ease)}
+::view-transition-old(qbody){animation:vtout .26s ease-in both}
+::view-transition-new(qbody){animation:vtin .46s var(--ease) .08s both}
+.vtback::view-transition-old(qbody){animation-name:vtoutb}
+.vtback::view-transition-new(qbody){animation-name:vtinb}
+::view-transition-group(picked),::view-transition-group(qcta){animation-duration:.55s;animation-timing-function:cubic-bezier(.3,.8,.2,1);z-index:2}
+::view-transition-old(picked),::view-transition-new(picked){height:100%;object-fit:fill}
+@keyframes vtout{to{opacity:0;transform:translateX(-22px)}}
+@keyframes vtin{from{opacity:0;transform:translateX(26px)}}
+@keyframes vtoutb{to{opacity:0;transform:translateX(22px)}}
+@keyframes vtinb{from{opacity:0;transform:translateX(-26px)}}
+
+/* ===== v8 · 3) fondo dorado de la primera pantalla (shader WebGL). Hasta que arranca, y si no puede, queda el resplandor de siempre ===== */
+.hgl{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.8s ease}
+.hgl.on{opacity:1}
 </style>
 </head>
 <body>
@@ -440,7 +480,7 @@ footer p{margin:0 0 6px}
 <main>
 <!-- Primera pantalla -->
 <section class="hero" id="inicio" data-chap="Recoleta · Pilar">
-  <div class="hbg" aria-hidden="true"><i class="glow"></i><i class="grain"></i></div>
+  <div class="hbg" aria-hidden="true"><i class="glow"></i><canvas class="hgl" id="hgl"></canvas><i class="grain"></i></div>
   <div class="wrap">
     <div class="htxt">
       <span class="pre" id="hPre">Dermatología clínica y estética · Recoleta y Pilar</span>
@@ -698,6 +738,8 @@ const earn=i=>{if(earned.has(i))return;earned.add(i);dots[i].classList.add('on')
 
 /* ===== 01 · la frase final se enciende palabra por palabra al bajar ===== */
 const hl=$('#hl');splitWords(hl,'w');const hlw=[...hl.querySelectorAll('.w')];
+const sda=document.documentElement.classList.contains('sda');
+hlw.forEach((w,i)=>w.style.setProperty('--i',i));hl.style.setProperty('--s',(34/Math.max(1,hlw.length)).toFixed(2)+'%');
 
 /* ===== 03 · protocolos (subtítulos en inglés como en sus posteos) ===== */
 const TX=[ // [nombre, subtítulo, para qué, caso real del tratamiento (frase y nombre) cuando el centro lo envíe]
@@ -773,11 +815,11 @@ const seals=$$('.seal'),beats=$$('.beat'),tlb=$('#tlb'),tl=$('#tl'),ts=[...tl.qu
 const clamp=v=>Math.min(1,Math.max(0,v));
 const onScroll=()=>{
   const vh=innerHeight,wide=matchMedia('(min-width:720px)').matches;
-  bar.style.setProperty('--p',clamp(scrollY/(document.documentElement.scrollHeight-vh)));
+  if(!sda)bar.style.setProperty('--p',clamp(scrollY/(document.documentElement.scrollHeight-vh)));
   seals.forEach((el,i)=>{if(!earned.has(i)&&el.getBoundingClientRect().top<vh*.5)earn(i)});
   if(calm)return;
   beats.forEach((b,i)=>{const nx=beats[i+1];if(!nx)return;const r=b.getBoundingClientRect(),n=nx.getBoundingClientRect();const p=clamp((r.bottom-n.top)/r.height);b.style.scale=1-.06*p;b.style.opacity=1-.4*p});
-  let r=hl.getBoundingClientRect();const n=Math.round(clamp((vh*.88-r.top)/(vh*.42))*hlw.length);hlw.forEach((w,i)=>w.classList.toggle('lit',i<n));
+  let r;if(!sda){r=hl.getBoundingClientRect();const n=Math.round(clamp((vh*.88-r.top)/(vh*.42))*hlw.length);hlw.forEach((w,i)=>w.classList.toggle('lit',i<n))}
   r=tl.getBoundingClientRect();const p=clamp((vh*.72-r.top)/(wide?vh*.35:r.height));tlb.style.transform=wide?`scaleX(${p})`:`scaleY(${p})`;
   ts.forEach((s,i)=>s.classList.toggle('on',wide?p>=i/(ts.length-1)-.02:s.getBoundingClientRect().top<vh*.72));
 };
@@ -810,6 +852,11 @@ const QD={
 const CONSENT='Acepto que el Centro Juárez Alday use estos datos para contactarme por mi consulta y para medir sus anuncios, según su política de privacidad.';
 const st={i:0,a:Object.assign({},V.q),c:{fn:'',ln:'',ok:false},exit:null,lead:null,ref:'',dir:''};
 const quiz=$('#quiz');
+/* View Transitions: si el navegador no las tiene o hay movimiento reducido, cambia como antes */
+const VT=!!document.startViewTransition&&!calm;
+const vtClear=()=>document.querySelectorAll('[style*="view-transition-name"]').forEach(e=>e.style.viewTransitionName='');
+const vt=(fn,back)=>{if(!VT){fn();return}const d=document.documentElement;d.classList.toggle('vtback',!!back);
+  try{const t=document.startViewTransition(fn);t.ready.catch(()=>{});t.updateCallbackDone.catch(()=>{});t.finished.catch(()=>{}).finally(()=>{d.classList.remove('vtback');vtClear()})}catch(e){fn()}};
 const WAI='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 2s.8 2.3 1 2.5c.1.2 1.6 2.5 4 3.5 1.5.6 2 .7 2.8.6.4-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.2z"/></svg>';
 /* lo que se le responde por WhatsApp (las dudas de la sección 06, con lo que contó) */
 const porWA=()=>{const d=det();return [d?`Qué tratamiento te conviene para ${d[4]}`:'Qué tratamiento te conviene, según lo que buscás',
@@ -863,7 +910,7 @@ const draw=()=>{
       <button type="button" class="link" id="qReset">Empezar de nuevo</button></div>`;
   }else{
     const prev=S.slice(0,s).filter(k=>st.a[k]!=null);
-    const chips=(picked.size?`<span class="chip ok"><b>Te identificás:</b> ${picked.size} de ${ID.length}</span>`:'')+prev.map(k=>`<span class="chip"><b>${QD[k].chip}:</b> ${esc(QD[k].o()[st.a[k]][0])}</span>`).join('');
+    const chips=(picked.size?`<span class="chip ok"><b>Te identificás:</b> ${picked.size} de ${ID.length}</span>`:'')+prev.map(k=>`<span class="chip" data-k="${k}"><b>${QD[k].chip}:</b> ${esc(QD[k].o()[st.a[k]][0])}</span>`).join('');
     h+=`<div class="qhead"><span>${s<N?'Pregunta '+(s+1)+' de '+N:'Último paso'}</span>${s>0?'<button type="button" id="qBack">← Volver</button>':''}</div><div class="prog"><i style="width:${Math.round((s+1)/(N+2)*100)}%"></i></div>`;
     h+=`<div class="qbody ${st.dir}">${chips?`<div class="chips">${chips}</div>`:''}`;
     if(s<N){
@@ -894,14 +941,19 @@ const draw=()=>{
     quiz.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x===b));
     dl('quiz_step',{paso:k});
     setTimeout(()=>{
-      if(q.no&&i in q.no){st.exit={pregunta:k,texto:q.no[i]};dl('quiz_exit',{motivo:k})}
-      else st.i++;
-      st.dir='';draw();
+      const exit=q.no&&i in q.no;
+      if(VT)vtClear();if(!exit&&VT)b.style.viewTransitionName='picked';
+      vt(()=>{
+        if(exit){st.exit={pregunta:k,texto:q.no[i]};dl('quiz_exit',{motivo:k})}
+        else st.i++;
+        st.dir=VT?'vt':'';draw();
+        const c=!exit&&VT&&quiz.querySelector(`.chip[data-k="${k}"]`);if(c)c.style.viewTransitionName='picked';
+      });
     },calm?0:220);
   });
-  const back=$('#qBack');if(back)back.onclick=()=>{touched=true;st.i--;st.dir='back';draw()};
-  const undo=$('#qUndo');if(undo)undo.onclick=()=>{touched=true;st.exit=null;st.dir='back';draw()};
-  const reset=$('#qReset');if(reset)reset.onclick=()=>{touched=true;st.i=0;st.a={};st.lead=null;st.ref='';st.opened=false;st.exit=null;st.dir='back';draw()};
+  const back=$('#qBack');if(back)back.onclick=()=>{touched=true;vt(()=>{st.i--;st.dir=VT?'vt':'back';draw()},true)};
+  const undo=$('#qUndo');if(undo)undo.onclick=()=>{touched=true;vt(()=>{st.exit=null;st.dir=VT?'vt':'back';draw()},true)};
+  const reset=$('#qReset');if(reset)reset.onclick=()=>{touched=true;st.i=0;st.a={};st.lead=null;st.ref='';st.opened=false;st.exit=null;vt(()=>{st.dir=VT?'vt':'back';draw()},true)};
   quiz.querySelectorAll('a.cta.wa').forEach(a=>a.onclick=e=>{e.preventDefault();const r=$('.retry');if(r){r.textContent='Versión de revisión: acá se abriría WhatsApp. En esta propuesta no se envía nada.';r.style.color='var(--sage-d)'}});
   const f=$('#qForm');
   if(f){
@@ -915,12 +967,79 @@ const draw=()=>{
       if(st.c.ln.length<2)errs.push([bad('ln'),'Escribí tu apellido.']);
       if(!st.c.ok)errs.push(['ok','Para seguir, necesitamos que aceptes el uso de tus datos.']);
       if(errs.length){$('#qErr').textContent=errs[0][1];$('#'+errs[0][0]).focus();return}
-      await sendLead();st.dir='';st.opened=false;draw();
+      await sendLead();st.opened=false;
+      const fs=f.querySelector('button[type=submit]');if(VT){vtClear();if(fs)fs.style.viewTransitionName='qcta'}
+      vt(()=>{st.dir=VT?'vt':'';draw();const w=$('#qWa');if(VT&&w)w.style.viewTransitionName='qcta'});
       if(st.opened)setTimeout(()=>{dl('contact_whatsapp',{lead_quality:prio(),auto:true});location.href=waUrl()},700);
     };
   }
 };
 draw();
+
+/* ===== v8 · fondo dorado (WebGL): una luz de seda dorada que sigue el dedo. Arranca cuando la página ya se ve,
+   corre a ~30 cuadros en el celular, se pausa fuera de pantalla y se apaga sola si el equipo no da ===== */
+{const cv=$('#hgl'),hero=$('.hero');
+ const FS=`#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec2 r;uniform float t;uniform vec2 m;uniform float ph;
+float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),u.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),u.x),u.y);}
+float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}
+void main(){
+ vec2 p=(gl_FragCoord.xy-.5*r)/r.y;
+ float T=t*.05;
+ vec2 q=vec2(fbm(p*1.2+vec2(T,0.)),fbm(p*1.2+vec2(3.1,-T)));
+ float f=fbm(p+1.6*q+vec2(T*1.2,-T*.6));
+ float w=p.x+p.y*1.9+f*4.5+t*.1;
+ float folds=.5+.5*sin(w);
+ float sheen=pow(.5+.5*sin(w+1.3),14.);
+ vec2 dd=(p-m)*vec2(1.,.8);
+ float light=exp(-dot(dd,dd)*2.6);
+ vec3 night=vec3(.106,.086,.072),gold=vec3(.90,.60,.31);
+ vec3 col=night+gold*(.08*f+.42*folds*light+.85*sheen*light)+vec3(1.,.9,.7)*pow(sheen*light,3.)*.3;
+ float mask=mix(smoothstep(-.5,.1,p.x),smoothstep(.36,.04,p.y)*smoothstep(-.52,-.24,p.y),ph)*.88+.12;
+ gl_FragColor=vec4(mix(night,col,mask),1.);
+}`;
+ const start=()=>{
+  if(calm||!cv)return;
+  let gl;try{gl=cv.getContext('webgl',{antialias:false,alpha:false,depth:false,stencil:false,powerPreference:'low-power'})}catch(e){}
+  if(!gl)return;
+  const sh=(ty,src)=>{const o=gl.createShader(ty);gl.shaderSource(o,src);gl.compileShader(o);return gl.getShaderParameter(o,gl.COMPILE_STATUS)?o:null};
+  const vs=sh(gl.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'),fs=sh(gl.FRAGMENT_SHADER,FS);if(!vs||!fs)return;
+  const pr=gl.createProgram();gl.attachShader(pr,vs);gl.attachShader(pr,fs);gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return;
+  gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+  const uR=gl.getUniformLocation(pr,'r'),uT=gl.getUniformLocation(pr,'t'),uM=gl.getUniformLocation(pr,'m'),uP=gl.getUniformLocation(pr,'ph');
+  const phone=()=>innerWidth<720;
+  let W=1,H=1;const size=()=>{const k=phone()?.5:.6;W=Math.max(1,Math.round(cv.clientWidth*k));H=Math.max(1,Math.round(cv.clientHeight*k));cv.width=W;cv.height=H;gl.viewport(0,0,W,H)};
+  size();addEventListener('resize',size);
+  const home=()=>phone()?[0,-.14]:[.24*W/H,0];   // donde estaba el resplandor: detrás del video
+  let m=home(),tgt=m,touch=0;
+  hero.addEventListener('pointermove',e=>{const b=cv.getBoundingClientRect();tgt=[(e.clientX-b.left-b.width/2)/b.height,-(e.clientY-b.top-b.height/2)/b.height];touch=performance.now()},{passive:true});
+  let vis=true,raf=0,last=0,n=0,slow=0,dead=false;const t0=performance.now();
+  const off=()=>{dead=true;cv.classList.remove('on')};
+  cv.addEventListener('webglcontextlost',off);
+  const frame=now=>{raf=0;if(dead||!vis||document.hidden)return;
+    const dt=now-last;if(dt<(phone()?31:15)){raf=requestAnimationFrame(frame);return}
+    last=now;n++;
+    if(now-touch>2500)tgt=home();
+    m=[m[0]+(tgt[0]-m[0])*.05,m[1]+(tgt[1]-m[1])*.05];
+    gl.uniform2f(uR,W,H);gl.uniform1f(uP,phone()?1:0);gl.uniform1f(uT,(now-t0)/1000);gl.uniform2f(uM,m[0],m[1]);gl.drawArrays(gl.TRIANGLES,0,3);
+    if(n===2)cv.classList.add('on');
+    if(n>12&&dt>80){if(++slow>6)return off()}else if(slow)slow--;
+    raf=requestAnimationFrame(frame)};
+  const go=()=>{if(!raf&&!dead)raf=requestAnimationFrame(frame)};
+  new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis)go()}).observe(hero);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)go()});
+  go();
+ };
+ const later=()=>'requestIdleCallback' in window?requestIdleCallback(start,{timeout:1500}):setTimeout(start,600);
+ if(document.readyState==='complete')later();else addEventListener('load',later);
+}
 
 /* barra fija en el celular: aparece al pasar el botón principal y se esconde en la evaluación */
 const sticky=$('#sticky');let heroIn=true,quizIn=false;
