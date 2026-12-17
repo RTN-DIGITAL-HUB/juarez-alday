@@ -681,6 +681,8 @@ try{sessionStorage.setItem('ja-origen',JSON.stringify(origen))}catch(e){}
 const vkey=VAR[qs.get('v')]?qs.get('v'):'general';
 const V=VAR[vkey];
 const CODE='JA-WEB-'+(vkey==='general'?'G':vkey.toUpperCase());
+/* test A/B de largo: esta es la versión larga; corta.py arma la corta (corta/index.html) cambiando solo esta marca y el código */
+const LANDING='larga';
 
 /* identificadores para Meta: external_id propio (persistente), fbc y fbp */
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -702,12 +704,12 @@ if(CFG.pixel&&!window.fbq){
 window.clarity=window.clarity||function(){(window.clarity.q=window.clarity.q||[]).push(arguments)};
 if(false&&CFG.clarity){const t=document.createElement('script');t.async=1;t.src='https://www.clarity.ms/tag/'+encodeURIComponent(CFG.clarity);document.head.appendChild(t)}
 const ctag=(k,v)=>{try{clarity('set',k,String(v))}catch(e){}};
-ctag('variante',vkey);['utm_source','utm_campaign','utm_content'].forEach(k=>{if(origen[k])ctag(k,origen[k])});
+ctag('variante',vkey);ctag('landing',LANDING);['utm_source','utm_campaign','utm_content'].forEach(k=>{if(origen[k])ctag(k,origen[k])});
 /* analítica propia (GTM / GA4 / Clarity): sin datos personales ni respuestas de salud.
    Cada evento va al dataLayer y, con el mismo nombre, a Clarity (para filtrar grabaciones y armar embudos) */
 window.dataLayer=window.dataLayer||[];
 const ETAPA={quiz_start:'empezo',form_view:'nombre',quiz_exit:'no_califica',lead_nurture:'envio_mas_adelante',lead_qualified:'envio_calificado',contact_whatsapp:'whatsapp'};
-const dl=(ev,p={})=>{dataLayer.push(Object.assign({event:ev,variante:vkey},p));
+const dl=(ev,p={})=>{dataLayer.push(Object.assign({event:ev,variante:vkey,landing:LANDING},p));
   try{clarity('event',ev==='seccion_vista'?'seccion_'+p.seccion:ev);if(ETAPA[ev])ctag('etapa',ETAPA[ev]);if(p.lead_quality)ctag('prioridad',p.lead_quality)}catch(e){}};
 /* cada sección cuenta una vez cuando llega al centro de la pantalla: muestra hasta dónde baja la gente */
 {const seen=new Set();const io=new IntersectionObserver(es=>es.forEach(e=>{const id=e.target.id;if(e.isIntersecting&&!seen.has(id)){seen.add(id);dl('seccion_vista',{seccion:id.replace(/-/g,'_')})}}),{rootMargin:'-45% 0px -50% 0px'});
