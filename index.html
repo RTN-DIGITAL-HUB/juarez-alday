@@ -628,10 +628,8 @@ const cookie=n=>decodeURIComponent((document.cookie.match('(?:^|; )'+n+'=([^;]*)
 const fbc=()=>cookie('_fbc')||(origen.fbclid?`fb.1.${origen.fbclid_t||Date.now()}.${origen.fbclid}`:'');
 const sha=async s=>{if(!s||!window.crypto||!crypto.subtle)return '';const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
 const normName=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z]/g,'');
-/* celular argentino a formato internacional 549 + área + número (acepta 0, 15, +54, 9) */
-const normPhone=v=>{let d=String(v).replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.startsWith('54'))d=d.slice(2);if(d.startsWith('9')&&d.length===11)d=d.slice(1);if(d.startsWith('0'))d=d.slice(1);
-  if(d.length===12)for(const k of [2,3,4])if(d.slice(k,k+2)==='15'){d=d.slice(0,k)+d.slice(k+2);break}
-  return /^[1-9]\d{9}$/.test(d)?'549'+d:''};
+/* referencia corta de cada evaluación: va en el mensaje de WhatsApp para que el CRM la una con las respuestas */
+const mkRef=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let r='';const n=crypto.getRandomValues?crypto.getRandomValues(new Uint8Array(4)):[0,0,0,0].map(()=>Math.random()*256|0);for(const x of n)r+=a[x%a.length];return r};
 
 /* píxel de Meta: solo PageView al cargar. El único evento que se le manda después es Lead calificado */
 if(CFG.pixel&&!window.fbq){
@@ -779,7 +777,7 @@ const QD={
    no:{2:'Te entendemos. Como cada protocolo se diseña después de evaluar tu piel, no trabajamos con precios de lista. Cuando quieras empezar por la evaluación, este es el lugar. Mientras tanto, en nuestro Instagram compartimos cómo trabajamos.'}}
 };
 const CONSENT='Acepto que el Centro Juárez Alday use estos datos para contactarme por mi consulta y para medir sus anuncios, según su política de privacidad.';
-const st={i:0,a:Object.assign({},V.q),c:{fn:'',ln:'',ph:'',em:'',ok:false},exit:null,lead:null,dir:''};
+const st={i:0,a:Object.assign({},V.q),c:{fn:'',ln:'',ok:false},exit:null,lead:null,ref:'',dir:''};
 const quiz=$('#quiz');
 const WAI='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 2s.8 2.3 1 2.5c.1.2 1.6 2.5 4 3.5 1.5.6 2 .7 2.8.6.4-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.2z"/></svg>';
 /* lo que se le responde por WhatsApp (las dudas de la sección 06, con lo que contó) */
@@ -791,15 +789,17 @@ const det=()=>st.a.zona!==2&&st.a.detalle!=null?D[st.a.zona][st.a.detalle]:null;
 const objetivo=()=>det()?det()[2]:'que me orienten';
 const cuando=()=>QD.cuando.o()[st.a.cuando][0].toLowerCase();
 const prio=()=>QD.cuando.prio[st.a.cuando];
-const msg=()=>`Hola, soy ${st.c.fn} ${st.c.ln}. Quiero coordinar una consulta de evaluación (vengo de la web, ${CODE}). Me interesa: ${objetivo()}. Sede: ${SEDES[st.a.sede][0]}. Cuándo: ${cuando()}. Me gustaría saber qué tratamiento me conviene, cuántas sesiones necesitaría y el valor${st.a.plan===1?', con las opciones de pago':''}.`;
+const msg=()=>`Hola, soy ${st.c.fn} ${st.c.ln}. Quiero coordinar una consulta de evaluación (vengo de la web, ${CODE}-${st.ref}). Me interesa: ${objetivo()}. Sede: ${SEDES[st.a.sede][0]}. Cuándo: ${cuando()}. Me gustaría saber qué tratamiento me conviene, cuántas sesiones necesitaría y el valor${st.a.plan===1?', con las opciones de pago':''}.`;
 const waNum=()=>st.a.sede===1?CFG.wa.pilar:CFG.wa.recoleta;
 const waUrl=()=>'#'; // versión de revisión: no abre WhatsApp
 let started=false,touched=false;
 
 /* envío del lead calificado: webhook propio (CRM + API de conversiones) y píxel */
 const sendLead=async()=>{
+  st.ref=mkRef();
   const id='lead-'+uid(),p=prio(),toMeta=CFG.metaPrioridades.includes(p);
-  const ud={ph:await sha(st.c.ph),fn:await sha(normName(st.c.fn)),ln:await sha(normName(st.c.ln)),em:await sha(st.c.em),country:await sha('ar'),external_id:await sha(XID)};
+  /* sin teléfono: el servidor lo suma (ph) cuando llega el WhatsApp con la referencia, con el mismo event_id */
+  const ud={fn:await sha(normName(st.c.fn)),ln:await sha(normName(st.c.ln)),country:await sha('ar'),external_id:await sha(XID)};
   Object.keys(ud).forEach(k=>{if(!ud[k])delete ud[k]});
   const custom={content_name:'consulta_evaluacion',lead_quality:p,sede:st.a.sede===1?'pilar':'recoleta'}; // sin afecciones ni tratamientos
   const meta=toMeta?{event_name:'Lead',event_time:Math.floor(Date.now()/1000),event_id:id,action_source:'website',
@@ -808,8 +808,8 @@ const sendLead=async()=>{
     custom_data:custom}:null;
   if(toMeta&&window.fbq){if(CFG.pixel)fbq('init',CFG.pixel,ud);fbq('track','Lead',custom,{eventID:id})}
   const r={};steps().forEach(k=>{if(st.a[k]!=null)r[k]=QD[k].o()[st.a[k]][0]});
-  const data={landing:CODE,variante:vkey,fecha:new Date().toISOString(),external_id:XID,
-    contacto:{nombre:st.c.fn,apellido:st.c.ln,whatsapp:'+'+st.c.ph,email:st.c.em||null},
+  const data={landing:CODE,referencia:CODE+'-'+st.ref,variante:vkey,fecha:new Date().toISOString(),external_id:XID,
+    contacto:{nombre:st.c.fn,apellido:st.c.ln},
     respuestas:r,identificacion:[...picked].sort().map(i=>ID[i]),prioridad:p,
     consentimiento:{acepto:true,texto:CONSENT,fecha:new Date().toISOString()},origen,meta};
   if(false&&CFG.webhook){try{navigator.sendBeacon(CFG.webhook,new Blob([JSON.stringify(data)],{type:'application/json'}))}catch(e){}}
@@ -843,11 +843,9 @@ const draw=()=>{
         +o.map((x,i)=>`<button type="button" class="opt" style="--k:${i}" data-i="${i}" aria-pressed="${st.a[k]===i}"><i>${'ABC'[i]}</i><span>${esc(x[0])}${x[1]?`<small>${esc(x[1])}</small>`:''}</span></button>`).join('')+'</div>';
     }else{
       const c=st.c;
-      h+=`<p class="qt" id="qt" tabindex="-1">Último paso: ¿a quién le escribimos?</p><p class="qh">Al tocar el botón se abre WhatsApp con tu evaluación lista para enviar. Ahí te respondemos tus dudas.</p>
+      h+=`<p class="qt" id="qt" tabindex="-1">Último paso: ¿cómo te llamás?</p><p class="qh">Al tocar el botón se abre WhatsApp con tu evaluación lista para enviar. Ahí te respondemos tus dudas.</p>
       <form id="qForm" novalidate>
         <div class="row2"><div class="fld"><label for="fn">Nombre</label><input id="fn" autocomplete="given-name" autocapitalize="words" value="${esc(c.fn)}"></div><div class="fld"><label for="ln">Apellido</label><input id="ln" autocomplete="family-name" autocapitalize="words" value="${esc(c.ln)}"></div></div>
-        <div class="fld"><label for="ph">WhatsApp</label><input id="ph" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="11 2345 6789" aria-describedby="phH" value="${esc(c.phRaw||'')}"><small id="phH">Con código de área. Si ponés 0 o 15, lo corregimos.</small></div>
-        <div class="fld"><label for="em">Email <span>(opcional)</span></label><input id="em" type="email" inputmode="email" autocomplete="email" autocapitalize="off" value="${esc(c.em)}"></div>
         <label class="ok"><input type="checkbox" id="ok" ${c.ok?'checked':''}><span>${esc(CONSENT).replace('política de privacidad','<a class="tbd" href="#politica-de-privacidad">política de privacidad</a>')}</span></label>
         <div class="err" id="qErr" role="alert"></div>
         <button class="cta wa big" type="submit">${WAI}Enviar por WhatsApp</button>
@@ -872,11 +870,11 @@ const draw=()=>{
   });
   const back=$('#qBack');if(back)back.onclick=()=>{touched=true;st.i--;st.dir='back';draw()};
   const undo=$('#qUndo');if(undo)undo.onclick=()=>{touched=true;st.exit=null;st.dir='back';draw()};
-  const reset=$('#qReset');if(reset)reset.onclick=()=>{touched=true;st.i=0;st.a={};st.lead=null;st.opened=false;st.exit=null;st.dir='back';draw()};
+  const reset=$('#qReset');if(reset)reset.onclick=()=>{touched=true;st.i=0;st.a={};st.lead=null;st.ref='';st.opened=false;st.exit=null;st.dir='back';draw()};
   quiz.querySelectorAll('a.cta.wa').forEach(a=>a.onclick=e=>{e.preventDefault();const r=$('.retry');if(r){r.textContent='Versión de revisión: acá se abriría WhatsApp. En esta propuesta no se envía nada.';r.style.color='var(--sage-d)'}});
   const f=$('#qForm');
   if(f){
-    const keep=()=>{st.c.fn=$('#fn').value.trim();st.c.ln=$('#ln').value.trim();st.c.phRaw=$('#ph').value;st.c.em=$('#em').value.trim().toLowerCase();st.c.ok=$('#ok').checked};
+    const keep=()=>{st.c.fn=$('#fn').value.trim();st.c.ln=$('#ln').value.trim();st.c.ok=$('#ok').checked};
     f.oninput=keep;
     f.onsubmit=async e=>{
       e.preventDefault();keep();
@@ -884,9 +882,6 @@ const draw=()=>{
       f.querySelectorAll('input').forEach(i=>i.removeAttribute('aria-invalid'));
       if(st.c.fn.length<2)errs.push([bad('fn'),'Escribí tu nombre.']);
       if(st.c.ln.length<2)errs.push([bad('ln'),'Escribí tu apellido.']);
-      st.c.ph=normPhone(st.c.phRaw);
-      if(!st.c.ph)errs.push([bad('ph'),'Revisá el WhatsApp: código de área y número, por ejemplo 11 2345 6789.']);
-      if(st.c.em&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(st.c.em))errs.push([bad('em'),'Revisá el email o dejalo vacío.']);
       if(!st.c.ok)errs.push(['ok','Para seguir, necesitamos que aceptes el uso de tus datos.']);
       if(errs.length){$('#qErr').textContent=errs[0][1];$('#'+errs[0][0]).focus();return}
       await sendLead();st.dir='';st.opened=false;draw();
