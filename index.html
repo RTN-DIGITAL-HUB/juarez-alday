@@ -558,7 +558,7 @@ footer p{margin:0 0 6px}
     <p class="kick center thr" data-rv>04 · ¿Es para vos?</p>
     <h2 class="center" data-rv style="--d:1">¿Te <em>identificás</em>?</h2>
     <p class="lead center" data-rv style="--d:2">Tocá lo que te pasa. No hay respuestas incorrectas.</p>
-    <div class="idg" id="idg" role="group" aria-label="Lo que te pasa"></div>
+    <div class="idg" id="idg" role="group" aria-label="Lo que te pasa" data-clarity-mask="true"></div>
     <div class="meter" id="meter" aria-hidden="true"></div>
     <p class="idmsg" id="idmsg" aria-live="polite">Tocá las que te pasan.</p>
     <div class="idcta" id="idcta"><div><a class="cta gold" href="#calificar" tabindex="-1">Empezar mi evaluación <span class="arr" aria-hidden="true">→</span></a></div></div>
@@ -611,7 +611,7 @@ footer p{margin:0 0 6px}
     <h2 class="center" data-rv style="--d:1">Contanos sobre <em>tu piel</em></h2>
     <p class="lead center" data-rv style="--d:2;margin-bottom:18px">Unas pocas preguntas, de a una. Al final nos enviás tu evaluación por WhatsApp: ahí te respondemos tus dudas y coordinamos tu consulta.</p>
     <div class="earned" id="earned" aria-label="Lo que te espera" data-rv style="--d:2"></div>
-    <div class="quiz" id="quiz" aria-live="polite" data-rv="zoom" style="--d:3"></div>
+    <div class="quiz" id="quiz" aria-live="polite" data-rv="zoom" style="--d:3" data-clarity-mask="true"></div>
   </div>
 </section>
 </main>
@@ -634,7 +634,8 @@ const CFG={
   draft:false,                                // false para publicar: saca la barra y las marcas punteadas
   wa:{recoleta:'',pilar:''},                 // VERSIÓN DE REVISIÓN: sin números
   webhook:'',                                // URL propia (servidor) que recibe el lead y reenvía el evento a la API de conversiones de Meta
-  pixel:'',                                  // ID del píxel de Meta. Vacío si el píxel lo carga GTM
+  pixel:'',                                  // ID del píxel de Meta. Lo carga la landing (así el Lead lleva la coincidencia avanzada); GTM no lo vuelve a cargar
+  clarity:'',                                // ID del proyecto de Microsoft Clarity. Vacío si Clarity lo carga GTM (los eventos y etiquetas le llegan igual)
   metaPrioridades:['alta','media'],          // solo estos leads calificados se mandan a Meta como Lead
   video:{src:'',poster:''},                  // video vertical 9:16 (mp4) y portada (webp)
   ig:'https://www.instagram.com/juarezalday_/'
@@ -696,9 +697,25 @@ if(CFG.pixel&&!window.fbq){
   !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
   sha(XID).then(h=>{fbq('init',CFG.pixel,h?{external_id:h}:{});fbq('track','PageView')});
 }
-/* analítica propia (GTM / GA4): sin datos personales */
+/* Microsoft Clarity: mapas de calor, scroll y grabaciones. La cola existe siempre, así los eventos esperan
+   aunque Clarity lo cargue GTM más tarde. El formulario y "¿Te identificás?" van enmascarados (data-clarity-mask) */
+window.clarity=window.clarity||function(){(window.clarity.q=window.clarity.q||[]).push(arguments)};
+if(false&&CFG.clarity){const t=document.createElement('script');t.async=1;t.src='https://www.clarity.ms/tag/'+encodeURIComponent(CFG.clarity);document.head.appendChild(t)}
+const ctag=(k,v)=>{try{clarity('set',k,String(v))}catch(e){}};
+ctag('variante',vkey);['utm_source','utm_campaign','utm_content'].forEach(k=>{if(origen[k])ctag(k,origen[k])});
+/* analítica propia (GTM / GA4 / Clarity): sin datos personales ni respuestas de salud.
+   Cada evento va al dataLayer y, con el mismo nombre, a Clarity (para filtrar grabaciones y armar embudos) */
 window.dataLayer=window.dataLayer||[];
-const dl=(ev,p={})=>dataLayer.push(Object.assign({event:ev,variante:vkey},p));
+const ETAPA={quiz_start:'empezo',form_view:'nombre',quiz_exit:'no_califica',lead_nurture:'envio_mas_adelante',lead_qualified:'envio_calificado',contact_whatsapp:'whatsapp'};
+const dl=(ev,p={})=>{dataLayer.push(Object.assign({event:ev,variante:vkey},p));
+  try{clarity('event',ev==='seccion_vista'?'seccion_'+p.seccion:ev);if(ETAPA[ev])ctag('etapa',ETAPA[ev]);if(p.lead_quality)ctag('prioridad',p.lead_quality)}catch(e){}};
+/* cada sección cuenta una vez cuando llega al centro de la pantalla: muestra hasta dónde baja la gente */
+{const seen=new Set();const io=new IntersectionObserver(es=>es.forEach(e=>{const id=e.target.id;if(e.isIntersecting&&!seen.has(id)){seen.add(id);dl('seccion_vista',{seccion:id.replace(/-/g,'_')})}}),{rootMargin:'-45% 0px -50% 0px'});
+ document.querySelectorAll('main>section[id]').forEach(x=>io.observe(x))}
+/* qué botón lleva a la evaluación */
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href="#calificar"]');if(!a)return;
+  const lk=a.closest('.lk');if(lk)dl('duda_click',{duda:[...lk.parentNode.children].indexOf(lk)+1});
+  dl('cta_click',{ubicacion:a.closest('#sticky')?'barra_fija':(a.closest('section')||{}).id||'otro'})},true);
 
 /* ===== primera pantalla ===== */
 const mark=t=>esc(t).replace(/\*(.+?)\*/g,'<em>$1</em>');
@@ -772,7 +789,9 @@ const step=()=>cards[0].getBoundingClientRect().width+14;
 $('#txPrev').onclick=()=>tx.scrollBy({left:-step(),behavior:calm?'auto':'smooth'});
 $('#txNext').onclick=()=>tx.scrollBy({left:step(),behavior:calm?'auto':'smooth'});
 tx.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();$('#txNext').click()}if(e.key==='ArrowLeft'){e.preventDefault();$('#txPrev').click()}});
+let txEnd=false;
 const txActive=()=>{const x=tx.getBoundingClientRect().left+20;let best=0,bd=1e9;cards.forEach((k,i)=>{const d=Math.abs(k.getBoundingClientRect().left-x);if(d<bd){bd=d;best=i}});
+  if(!txEnd&&best>=cards.length-2&&tx.scrollLeft>0){txEnd=true;dl('protocolos_fin')}
   cards.forEach((k,i)=>{k.classList.toggle('on',i===best);if(i!==best)k.querySelectorAll('video').forEach(v=>v.pause())});const N=cards.length-1;txc.innerHTML=`<b>${String(Math.min(best+1,N)).padStart(2,'0')}</b> / ${String(N).padStart(2,'0')}`};
 let txT=false;tx.addEventListener('scroll',()=>{if(!txT){txT=true;requestAnimationFrame(()=>{txT=false;txActive()})}},{passive:true});txActive();
 
@@ -870,7 +889,7 @@ const prio=()=>QD.cuando.prio[st.a.cuando];
 const msg=()=>`Hola, soy ${st.c.fn} ${st.c.ln}. Quiero coordinar una consulta de evaluación (vengo de la web, ${CODE}-${st.ref}). Me interesa: ${objetivo()}. Sede: ${SEDES[st.a.sede][0]}. Cuándo: ${cuando()}. Me gustaría saber qué tratamiento me conviene, cuántas sesiones necesitaría y el valor${st.a.plan===1?', con las opciones de pago':''}.`;
 const waNum=()=>st.a.sede===1?CFG.wa.pilar:CFG.wa.recoleta;
 const waUrl=()=>'#'; // versión de revisión: no abre WhatsApp
-let started=false,touched=false;
+let started=false,touched=false,formSeen=false;
 
 /* envío del lead calificado: webhook propio (CRM + API de conversiones) y píxel */
 const sendLead=async()=>{
@@ -932,6 +951,7 @@ const draw=()=>{
     h+='</div>';
   }
   quiz.innerHTML=h;
+  if(!formSeen&&$('#qForm')){formSeen=true;dl('form_view')}
   if(touched){const t=$('#qt');if(t)t.focus({preventScroll:true});const r=quiz.getBoundingClientRect();if(r.top<0||r.top>innerHeight*.4)quiz.scrollIntoView({behavior:calm?'auto':'smooth',block:'start'})}
   quiz.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
     touched=true;if(!started){started=true;dl('quiz_start')}
