@@ -540,6 +540,9 @@ footer p{margin:0 0 6px}
 /* ===== versión precio ===== */
 .rx.val b{font:600 21px/1.25 "DM Sans",sans-serif;letter-spacing:-.01em}
 .rx.val .ej{margin-top:6px;font-size:12px;color:#3b74c4}
+.rx.val .rg{list-style:none;margin:2px 0 8px;padding:0;display:grid;gap:4px}
+.rx.val .rg li{display:flex;justify-content:space-between;gap:12px;font:600 17px/1.3 "DM Sans",sans-serif;color:var(--ink)}
+.rx.val .rg li>span:first-child{font-weight:400;color:var(--ink2)}
 </style>
 </head>
 <body>
@@ -961,14 +964,18 @@ const rx=()=>{const d=det();return `<div class="rx"><small>Tu punto de partida</
   ?`Para ${esc(d[4])}, la Dra. suele evaluar ${esc(d[5])}. Si te conviene, y en qué combinación, lo define ella en la consulta, después de ver tu piel.`
   :'La Dra. evalúa tu piel en todos sus planos y te orienta sobre qué necesita hoy. Recién ahí se define un protocolo.'}</p></div>`};
 
-/* versión precio: un rango general de valores, sin nombrar tratamientos (el que conviene lo define la Dra.
-   después de evaluar: no se ofrece nada antes del diagnóstico. Pedido de Tobias, 18/12).
-   REF.ejemplo = true mientras el rango sea de ejemplo: lo dice la caja. Lo confirma el centro. */
-const REF={ejemplo:true,desde:'USD 150',hasta:'USD 600',consulta:'sin cargo'};
-const ref=()=>`<div class="rx val"><small>Valor de referencia</small>`
-  +`<b>Los tratamientos van de <span class="tbd">${esc(REF.desde)}</span> a <span class="tbd">${esc(REF.hasta)}</span> por sesión</b>`
-  +`<p>El que te conviene lo define la Dra. después de evaluarte. La consulta es <span class="tbd">${esc(REF.consulta)}</span>.</p>`
-  +(REF.ejemplo?'<p class="ej">Valores de ejemplo: los confirma el centro antes de publicar.</p>':'')+'</div>';
+/* versión precio: dos rangos generales, rostro y cuerpo, sin nombrar tratamientos (el que conviene lo define la
+   Dra. después de evaluar: no se ofrece nada antes del diagnóstico. Pedido de Tobias, 18/12). Se muestra el de la
+   zona que eligió; con «Todavía no lo sé», los dos.
+   REF.ejemplo = true mientras los rangos sean de ejemplo: lo dice la caja. Los confirma el centro. */
+const REF={ejemplo:true,consulta:'sin cargo',
+ rangos:[['rostro','Los tratamientos de rostro','USD 150','USD 450'],['cuerpo','Los tratamientos corporales','USD 200','USD 600']]};
+const ref=()=>{const z=st.a.zona,ab=r=>`<span class="tbd">${esc(r[2])}</span> a <span class="tbd">${esc(r[3])}</span>`;
+  const t=z===0||z===1?`<b>${esc(REF.rangos[z][1])} van de ${ab(REF.rangos[z])} por sesión</b>`
+    :`<b>Valores por sesión</b><ul class="rg">${REF.rangos.map(r=>`<li><span>${esc(r[0][0].toUpperCase()+r[0].slice(1))}</span><span>${ab(r)}</span></li>`).join('')}</ul>`;
+  return `<div class="rx val"><small>Valor de referencia</small>${t}`
+   +`<p>El que te conviene lo define la Dra. después de evaluarte. La consulta es <span class="tbd">${esc(REF.consulta)}</span>.</p>`
+   +(REF.ejemplo?'<p class="ej">Valores de ejemplo: los confirma el centro antes de publicar.</p>':'')+'</div>'};
 let refSeen=false;
 
 const draw=()=>{
