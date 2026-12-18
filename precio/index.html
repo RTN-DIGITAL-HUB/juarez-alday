@@ -543,6 +543,8 @@ footer p{margin:0 0 6px}
 .rx.val .rg{list-style:none;margin:2px 0 8px;padding:0;display:grid;gap:4px}
 .rx.val .rg li{display:flex;justify-content:space-between;gap:12px;font:600 17px/1.3 "DM Sans",sans-serif;color:var(--ink)}
 .rx.val .rg li>span:first-child{font-weight:400;color:var(--ink2)}
+.rx.val .rg li>span:last-child{font-weight:400}
+.rx.val .rg li .tbd{font-weight:600}
 </style>
 </head>
 <body>
@@ -903,7 +905,7 @@ const QD={
  sede:{chip:'Sede',t:()=>'La consulta es presencial, con la Dra. ¿Qué sede te queda más cómoda?',o:()=>SEDES,
    no:{2:'La evaluación y los tratamientos se hacen en Recoleta o en Pilar, porque la Dra. necesita ver tu piel en persona. Si en algún momento te queda cerca, acá vamos a estar.'}},
  cuando:{chip:'Cuándo',t:()=>'¿Cuándo te gustaría empezar?',o:()=>[['Lo antes posible',''],['En las próximas semanas',''],['Más adelante','por ahora me estoy informando']],prio:['alta','media','baja']},
- plan:{chip:'Valor',t:()=>'¿Este rango te sirve?',o:()=>[['Sí, me sirve',''],['Por ahora no','']],
+ plan:{chip:'Valor',t:()=>'¿Este valor te sirve?',o:()=>[['Sí, me sirve',''],['Por ahora no','']],
    no:{1:'Preferimos que lo sepas antes y no pierdas una tarde. Si más adelante querés empezar por la evaluación, acá vamos a estar.'}}
 };
 const CONSENT='Acepto que el Centro Juárez Alday use estos datos para contactarme por mi consulta y para medir sus anuncios, según su política de privacidad.';
@@ -924,7 +926,7 @@ const det=()=>st.a.zona!==2&&st.a.detalle!=null?D[st.a.zona][st.a.detalle]:null;
 const objetivo=()=>det()?det()[2]:'que me orienten';
 const cuando=()=>QD.cuando.o()[st.a.cuando][0].toLowerCase();
 const prio=()=>QD.cuando.prio[st.a.cuando];
-const msg=()=>`Hola, soy ${st.c.fn} ${st.c.ln}. Quiero coordinar una consulta de evaluación (vengo de la web, ${CODE}-${st.ref}). Me interesa: ${objetivo()}. Sede: ${SEDES[st.a.sede][0]}. Cuándo: ${cuando()}. Vi el rango de valores y me sirve. Me gustaría saber qué tratamiento me conviene, cuántas sesiones necesitaría y el valor${st.a.plan===1?', con las opciones de pago':''}.`;
+const msg=()=>`Hola, soy ${st.c.fn} ${st.c.ln}. Quiero coordinar una consulta de evaluación (vengo de la web, ${CODE}-${st.ref}). Me interesa: ${objetivo()}. Sede: ${SEDES[st.a.sede][0]}. Cuándo: ${cuando()}. Vi el valor de referencia y me sirve. Me gustaría saber qué tratamiento me conviene, cuántas sesiones necesitaría y el valor${st.a.plan===1?', con las opciones de pago':''}.`;
 const waNum=()=>st.a.sede===1?CFG.wa.pilar:CFG.wa.recoleta;
 const waUrl=()=>'#'; // versión de revisión: no abre WhatsApp
 let started=false,touched=false,formSeen=false;
@@ -964,15 +966,15 @@ const rx=()=>{const d=det();return `<div class="rx"><small>Tu punto de partida</
   ?`Para ${esc(d[4])}, la Dra. suele evaluar ${esc(d[5])}. Si te conviene, y en qué combinación, lo define ella en la consulta, después de ver tu piel.`
   :'La Dra. evalúa tu piel en todos sus planos y te orienta sobre qué necesita hoy. Recién ahí se define un protocolo.'}</p></div>`};
 
-/* versión precio: dos rangos generales, rostro y cuerpo, sin nombrar tratamientos (el que conviene lo define la
-   Dra. después de evaluar: no se ofrece nada antes del diagnóstico. Pedido de Tobias, 18/12). Se muestra el de la
-   zona que eligió; con «Todavía no lo sé», los dos.
-   REF.ejemplo = true mientras los rangos sean de ejemplo: lo dice la caja. Los confirma el centro. */
+/* versión precio: desde qué monto arrancan los tratamientos de rostro y los corporales, sin nombrar tratamientos
+   (el que conviene lo define la Dra. después de evaluar: no se ofrece nada antes del diagnóstico. Pedido de Tobias,
+   18/12). Se muestra el de la zona que eligió; con «Todavía no lo sé», los dos.
+   REF.ejemplo = true mientras los valores sean de ejemplo: lo dice la caja. Los confirma el centro. */
 const REF={ejemplo:true,consulta:'sin cargo',
- rangos:[['rostro','Los tratamientos de rostro','USD 150','USD 450'],['cuerpo','Los tratamientos corporales','USD 200','USD 600']]};
-const ref=()=>{const z=st.a.zona,ab=r=>`<span class="tbd">${esc(r[2])}</span> a <span class="tbd">${esc(r[3])}</span>`;
-  const t=z===0||z===1?`<b>${esc(REF.rangos[z][1])} van de ${ab(REF.rangos[z])} por sesión</b>`
-    :`<b>Valores por sesión</b><ul class="rg">${REF.rangos.map(r=>`<li><span>${esc(r[0][0].toUpperCase()+r[0].slice(1))}</span><span>${ab(r)}</span></li>`).join('')}</ul>`;
+ desde:[['Rostro','Los tratamientos de rostro','USD 150'],['Cuerpo','Los tratamientos corporales','USD 200']]};
+const ref=()=>{const z=st.a.zona,v=r=>`<span class="tbd">${esc(r[2])}</span>`;
+  const t=z===0||z===1?`<b>${esc(REF.desde[z][1])} arrancan desde ${v(REF.desde[z])} por sesión</b>`
+    :`<b>Valores por sesión</b><ul class="rg">${REF.desde.map(r=>`<li><span>${esc(r[0])}</span><span>desde ${v(r)}</span></li>`).join('')}</ul>`;
   return `<div class="rx val"><small>Valor de referencia</small>${t}`
    +`<p>El que te conviene lo define la Dra. después de evaluarte. La consulta es <span class="tbd">${esc(REF.consulta)}</span>.</p>`
    +(REF.ejemplo?'<p class="ej">Valores de ejemplo: los confirma el centro antes de publicar.</p>':'')+'</div>'};
