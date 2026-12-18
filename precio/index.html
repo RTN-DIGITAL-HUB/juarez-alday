@@ -914,9 +914,8 @@ const quiz=$('#quiz');
 /* View Transitions: si el navegador no las tiene o hay movimiento reducido, cambia como antes */
 const VT=!!document.startViewTransition&&!calm;
 const vtClear=()=>document.querySelectorAll('[style*="view-transition-name"]').forEach(e=>e.style.viewTransitionName='');
-let vtNow=null; // la última transición: el desplazamiento del formulario espera a que termine
 const vt=(fn,back)=>{if(!VT){fn();return}const d=document.documentElement;d.classList.toggle('vtback',!!back);
-  try{const t=vtNow=document.startViewTransition(fn);t.ready.catch(()=>{});t.updateCallbackDone.catch(()=>{});t.finished.catch(()=>{}).finally(()=>{d.classList.remove('vtback');vtClear()})}catch(e){fn()}};
+  try{const t=document.startViewTransition(fn);t.ready.catch(()=>{});t.updateCallbackDone.catch(()=>{});t.finished.catch(()=>{}).finally(()=>{d.classList.remove('vtback');vtClear()})}catch(e){fn()}};
 const WAI='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 2s.8 2.3 1 2.5c.1.2 1.6 2.5 4 3.5 1.5.6 2 .7 2.8.6.4-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.2z"/></svg>';
 /* lo que se le responde por WhatsApp (las dudas de la sección 06, con lo que contó) */
 const porWA=()=>{const d=det();return [d?`Qué tratamiento te conviene para ${d[4]}`:'Qué tratamiento te conviene, según lo que buscás',
@@ -1020,13 +1019,7 @@ const draw=()=>{
   quiz.innerHTML=h;
   if(!refSeen&&quiz.querySelector('.val')){refSeen=true;dl('referencia_vista')}
   if(!formSeen&&$('#qForm')){formSeen=true;dl('form_view')}
-  /* al responder, la página se mueve solo lo justo para que se vea la última opción, sin llevar el comienzo del
-     formulario debajo del encabezado (antes subía todo el formulario de golpe: pedido de Tobias, 18/12) */
-  if(touched){const t=$('#qt');if(t)t.focus({preventScroll:true});
-    /* se mide y se mueve cuando terminó la transición: durante la transición el navegador cancela el desplazamiento */
-    const seguir=()=>{const top=quiz.getBoundingClientRect().top-66,fin=quiz.querySelector('.qbody')?.lastElementChild,over=fin?fin.getBoundingClientRect().bottom-(innerHeight-24):0;
-      const dy=top<0?top:over>0?Math.min(over,top):0;if(dy)scrollBy({top:dy,behavior:calm?'auto':'smooth'})};
-    if(VT&&vtNow)Promise.race([vtNow.finished.catch(()=>{}),new Promise(r=>setTimeout(r,700))]).then(seguir);else seguir()}
+  if(touched){const t=$('#qt');if(t)t.focus({preventScroll:true});const r=quiz.getBoundingClientRect();if(r.top<0||r.top>innerHeight*.4)quiz.scrollIntoView({behavior:calm?'auto':'smooth',block:'start'})}
   quiz.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
     touched=true;if(!started){started=true;dl('quiz_start')}
     const k=steps()[st.i],q=QD[k],i=+b.dataset.i;
