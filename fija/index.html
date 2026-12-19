@@ -894,7 +894,8 @@ if(calm){tlb.style.transform='none';hlw.forEach(w=>w.classList.add('lit'));ts.fo
 if(!calm){
   document.documentElement.classList.add('fx');
   /* 1 · la Dra. queda chica abajo a la derecha hasta el formulario. En la ventanita el video sigue (sin sonido);
-     al tocarla se abre grande ahí mismo, con sonido, sin mover la página (pedido de Tobias, 19/12).
+     al tocarla se abre grande ahí mismo, con sonido, sin mover la página (pedido de Tobias, 19/12). Arranca desde
+     el principio solo si todavía no lo escuchó con sonido; si ya lo venía escuchando arriba, sigue donde iba.
      La × grande, tocar afuera o Escape la vuelven a la ventanita; la × chica la cierra del todo */
   {const sp=document.createElement('div');sp.className='vidsp';sp.setAttribute('aria-hidden','true');vid.before(sp);
    const x=document.createElement('button');x.type='button';x.className='pipx';x.setAttribute('aria-label','Cerrar el video');x.textContent='×';vid.append(x);
@@ -924,6 +925,8 @@ if(!calm){
    addEventListener('keydown',e=>{if(open&&e.key==='Escape')setOpen(false)});
    vid.addEventListener('click',e=>{if(pip&&!open&&e.target!==x)setOpen(true)});
    if(video)['play','pause','volumechange'].forEach(ev=>video.addEventListener(ev,label));
+   /* si ya lo empezó a escuchar arriba (con sonido), al abrirlo desde la ventanita sigue donde iba: no vuelve a empezar */
+   if(video)video.addEventListener('volumechange',()=>{if(!video.muted)heard=true});
    label();check()}
   /* 3 · protocolos: al bajar, las tarjetas avanzan de costado (1 px de scroll = 1 px de tarjetas) */
   {const pin=$('#txPin'),inn=pin.firstElementChild;let max=0;
