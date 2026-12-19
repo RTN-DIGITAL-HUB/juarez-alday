@@ -32,7 +32,7 @@ h3{font-size:18px;font-weight:500;margin:0 0 4px;line-height:1.3}
 p{margin:0 0 12px}
 a{color:var(--gold-d)}
 img{max-width:100%}
-main{overflow-x:clip} /* lo que entra de costado (Para quién es) no ensancha la página en el celular */
+main{overflow-x:clip} /* lo que entra de costado no ensancha la página en el celular */
 .wrap{max-width:1120px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
 section{padding-block:clamp(64px,9vw,104px);scroll-margin-top:var(--hdr)}
 .alt{background:var(--cream)}
@@ -321,6 +321,8 @@ button,a,input,summary,label{-webkit-tap-highlight-color:transparent}
 .lk .bl{display:block;height:9px;border-radius:9px;margin-top:12px;background:linear-gradient(90deg,var(--sand) 30%,#f6f2ed 50%,var(--sand) 70%);background-size:300% 100%;animation:shim 2.4s linear infinite}
 .lk .bl+.bl{width:64%;margin-top:7px}
 @keyframes shim{from{background-position:100% 0}to{background-position:-50% 0}}
+.lk.open{border-color:rgba(188,152,92,.5);background:var(--cream)}
+.lk.open p{margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--ink2)}
 .lk small{display:block;margin-top:10px;font-size:12.5px;color:var(--gold-d);letter-spacing:.04em}
 .unlock{margin-top:22px}
 
@@ -365,8 +367,8 @@ button,a,input,summary,label{-webkit-tap-highlight-color:transparent}
 .fld input:focus{border-color:var(--gold-d);outline:none;box-shadow:0 0 0 3px rgba(188,152,92,.2)}
 .fld input[aria-invalid=true]{border-color:#a3311f}
 .fld small{display:block;color:var(--ink2);font-size:13px;margin-top:5px}
-.ok{display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.45;color:var(--ink2);cursor:pointer;margin:6px 0 4px;padding:6px 0}
-.ok input{flex:none;width:22px;height:22px;margin:1px 0 0;accent-color:var(--gold-d)}
+.ok{font-size:12px;line-height:1.45;color:var(--ink2);margin:10px 0 0;text-align:center}
+.ok a{color:inherit}
 .err{color:#a3311f;font-size:14px;min-height:22px;margin:6px 0}
 .badge{display:inline-flex;align-items:center;gap:8px;font:500 12px "DM Sans",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--sage-d);background:var(--sage-l);border-radius:99px;padding:6px 12px 6px 8px;margin-bottom:12px}
 .badge i{width:20px;height:20px;border-radius:50%;background:var(--sage);display:grid;place-items:center;animation:pop .7s .2s var(--ease) both}
@@ -513,7 +515,7 @@ footer p{margin:0 0 6px}
     <div class="htxt">
       <span class="pre" id="hPre">Dermatología clínica y estética · Recoleta y Pilar</span>
       <h1 id="hTitle">Primero entendemos tu piel. <em>Después diseñamos tu protocolo.</em></h1>
-      <p class="sub">Mirá el video: la Dra. Patricia Juárez te cuenta cómo trabaja y cómo saber si un tratamiento es para vos.</p>
+      <p class="sub">Mirá el video: te contamos cómo trabajamos y cómo saber si un tratamiento es para vos.</p>
       <a class="cta gold" id="heroCta" href="#calificar">Ver si es para mí <span class="arr" aria-hidden="true">→</span></a>
       <p class="micro">1 minuto · Te respondemos por WhatsApp</p>
     </div>
@@ -529,8 +531,8 @@ footer p{margin:0 0 6px}
 
 <div class="proof" aria-label="Sobre el centro">
   <div class="mq">
-    <span><b>15 años</b> de experiencia<i></i>Sedes en <b>Recoleta</b> y <b>Pilar</b><i></i>Dirección médica: <b>Dra. Patricia Juárez</b><i></i>Protocolos <b>personalizados</b><i></i>Tecnología <b>+</b> inyectables<i></i></span>
-    <span aria-hidden="true"><b>15 años</b> de experiencia<i></i>Sedes en <b>Recoleta</b> y <b>Pilar</b><i></i>Dirección médica: <b>Dra. Patricia Juárez</b><i></i>Protocolos <b>personalizados</b><i></i>Tecnología <b>+</b> inyectables<i></i></span>
+    <span><b>20 años</b> de experiencia<i></i>Sedes en <b>Recoleta</b> y <b>Pilar</b><i></i>Dirección médica: <b>Dra. Patricia Juárez</b><i></i>Equipo <b>médico y de cosmiatría</b><i></i>Protocolos <b>personalizados</b><i></i>Tecnología <b>+</b> bioestimuladores<i></i></span>
+    <span aria-hidden="true"><b>20 años</b> de experiencia<i></i>Sedes en <b>Recoleta</b> y <b>Pilar</b><i></i>Dirección médica: <b>Dra. Patricia Juárez</b><i></i>Equipo <b>médico y de cosmiatría</b><i></i>Protocolos <b>personalizados</b><i></i>Tecnología <b>+</b> bioestimuladores<i></i></span>
   </div>
 </div>
 
@@ -540,12 +542,12 @@ footer p{margin:0 0 6px}
     <p class="kick thr" data-rv>01 · Tu piel</p>
     <h2 data-rv style="--d:1">Tal vez <em>te pasa</em></h2>
     <div class="beats" id="beats">
-      <article class="beat" data-rv="mask" style="--k:0"><span class="n">El espejo</span><h3>Te ves cansada, aunque hayas dormido bien.</h3><p>Lo notás en la mirada, en la firmeza, en la textura. Y lo vas resolviendo como podés: con maquillaje, con el ángulo de la foto.</p></article>
-      <article class="beat" data-rv="mask" style="--k:1"><span class="n">Lo que probaste</span><h3>Cremas, sérums, alguna sesión suelta.</h3><p>Algo cambió, pero no lo que buscabas. Hay tantas opciones que ya no sabés qué necesita tu piel.</p></article>
+      <article class="beat" data-rv="mask" style="--k:0"><span class="n">El espejo</span><h3>Tu mirada se ve cansada, aunque hayas dormido bien.</h3><p>Lo notás también en la firmeza y en la textura. Y lo vas resolviendo como podés: con maquillaje, con el ángulo de la foto.</p></article>
+      <article class="beat" data-rv="mask" style="--k:1"><span class="n">Lo que probaste</span><h3>Algún tratamiento que no te resultó, cremas, sérums.</h3><p>Algo cambió, pero no lo que buscabas. Hay tantas opciones que ya no sabés qué necesita tu piel.</p></article>
       <article class="beat" data-rv="mask" style="--k:2"><span class="n">Lo que te frena</span><h3>Y está el miedo de que se note.</h3><p>Querés verte mejor, no distinta. Sin rellenar, sin cambiar tus rasgos, sin que nadie piense que te hiciste algo.</p></article>
     </div>
     <p class="turn" data-rv>No es falta de constancia. Solemos pensar la piel de afuera hacia adentro, pero su calidad se construye al revés.</p>
-    <p class="hl" id="hl">Por eso, en Juárez Alday, el punto de partida nunca es un tratamiento: <em>es tu diagnóstico.</em></p>
+    <p class="hl" id="hl">Por eso, en Juárez Alday, el punto de partida es tu diagnóstico: <em>desde ahí, prevención y naturalidad.</em></p>
     <div class="seal" data-seal="0"><span class="gem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span><span><small>Pilar 1 de 5</small><b>Diagnóstico antes que tratamiento</b></span></div>
   </div>
 </section>
@@ -558,12 +560,12 @@ footer p{margin:0 0 6px}
     <h2 class="center" data-rv style="--d:1">Así <em>trabajamos</em></h2>
     <div class="tl" id="tl">
       <i class="tl-line" aria-hidden="true"><b id="tlb"></b></i>
-      <div class="ts" data-rv><span class="dot">01</span><small>Evaluación</small><h3>Primero, evaluamos el tejido.</h3><p>En la consulta, la Dra. evalúa tu piel en todos sus planos: la superficie, el sostén y la calidad del tejido. Y escucha qué buscás.</p><p class="fix">Para que no tengas que adivinar qué necesitás.</p></div>
-      <div class="ts" data-rv><span class="dot">02</span><small>Protocolo</small><h3>Después, diseñamos tu protocolo.</h3><p>Combinamos tecnología e inyectables según lo que necesita tu piel. Cada piel pide una combinación distinta.</p><p class="fix">En lugar de sesiones sueltas, un plan con un objetivo.</p></div>
-      <div class="ts" data-rv><span class="dot">03</span><small>Acompañamiento</small><h3>Te acompañamos en el proceso.</h3><p>Los resultados no son inmediatos: son progresivos y sostenibles. Seguimos tu evolución, también con el cuidado en casa.</p><p class="fix">Para que te vean descansada, no distinta.</p></div>
+      <div class="ts" data-rv><span class="dot">01</span><small>Evaluación</small><h3>Primero, evaluamos tu piel.</h3><p>En la consulta, la Dra. evalúa tu piel en todos sus planos: la superficie, el sostén y la calidad de la dermis. Y vos tenés el espacio para contar qué te gustaría mejorar.</p><p class="fix">Para que no tengas que adivinar qué necesitás.</p></div>
+      <div class="ts" data-rv><span class="dot">02</span><small>Protocolo</small><h3>Después, diseñamos tu protocolo.</h3><p>Combinamos tecnología de vanguardia y bioestimuladores según lo que necesita tu piel. Cada piel pide una combinación distinta.</p><p class="fix">En lugar de sesiones sueltas, un plan con un objetivo.</p></div>
+      <div class="ts" data-rv><span class="dot">03</span><small>Acompañamiento</small><h3>Te acompañamos en el proceso.</h3><p>Los resultados son progresivos y sostenibles. Seguimos tu evolución, también en tu cuidado en casa.</p><p class="fix">Para que te vean descansada, no distinta.</p></div>
     </div>
     </div></div>
-    <blockquote class="quote" data-rv="zoom">“La estrategia se define después de evaluar tu tejido, no antes.”<cite>Centro Juárez Alday</cite></blockquote>
+    <blockquote class="quote" data-rv="zoom">“La estrategia se define después de evaluar tu piel, no antes.”<cite>Centro Juárez Alday</cite></blockquote>
     <div class="seal c" data-seal="1"><span class="gem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span><span><small>Pilar 2 de 5</small><b>Un protocolo hecho a tu medida</b></span></div>
   </div>
 </section>
@@ -580,7 +582,7 @@ footer p{margin:0 0 6px}
     <div class="txbar"><span class="txc" id="txc" aria-hidden="true"></span><div class="txnav"><button type="button" id="txPrev" aria-label="Anterior">←</button><button type="button" id="txNext" aria-label="Siguiente">→</button></div></div>
     </div></div>
     <p class="note">La indicación, la cantidad de sesiones y la combinación de tratamientos dependen de la evaluación médica de cada paciente.</p>
-    <div class="seal" data-seal="2"><span class="gem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span><span><small>Pilar 3 de 5</small><b>Tecnología + inyectables, combinados</b></span></div>
+    <div class="seal" data-seal="2"><span class="gem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span><span><small>Pilar 3 de 5</small><b>Tecnología + bioestimuladores, combinados</b></span></div>
   </div>
 </section>
 
@@ -594,18 +596,7 @@ footer p{margin:0 0 6px}
     <div class="meter" id="meter" aria-hidden="true"></div>
     <p class="idmsg" id="idmsg" aria-live="polite">Tocá las que te pasan.</p>
     <div class="idcta" id="idcta"><div><a class="cta gold" href="#calificar" tabindex="-1">Empezar mi evaluación <span class="arr" aria-hidden="true">→</span></a></div></div>
-    <p class="fith center" data-rv>Para quién es (y para quién no)</p>
-    <div class="fit">
-      <div class="fitc yes" data-rv="left"><h3>Es para vos si…</h3><ul>
-        <li><span class="ic" style="--k:0"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" aria-hidden="true"><path pathLength="1" style="--k:0" d="m5 12 5 5 9-10"/></svg></span><span>Querés entender qué necesita tu piel antes de hacerte algo.</span></li>
-        <li><span class="ic" style="--k:1"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" aria-hidden="true"><path pathLength="1" style="--k:1" d="m5 12 5 5 9-10"/></svg></span><span>Buscás un resultado natural, que no cambie tus facciones.</span></li>
-        <li><span class="ic" style="--k:2"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" aria-hidden="true"><path pathLength="1" style="--k:2" d="m5 12 5 5 9-10"/></svg></span><span>Valorás un plan a medida y podés sostenerlo en Recoleta o en Pilar.</span></li></ul></div>
-      <div class="fitc no" data-rv="right"><h3>Quizás no sea para vos si…</h3><ul>
-        <li><span class="ic" style="--k:3"><svg viewBox="0 0 24 24" fill="none" stroke="var(--rose-d)" stroke-width="3" aria-hidden="true"><path pathLength="1" style="--k:3" d="M7 7l10 10M17 7 7 17"/></svg></span><span style="--k:3"><span class="st">Buscás un cambio inmediato en una sola sesión.</span></span></li>
-        <li><span class="ic" style="--k:4"><svg viewBox="0 0 24 24" fill="none" stroke="var(--rose-d)" stroke-width="3" aria-hidden="true"><path pathLength="1" style="--k:4" d="M7 7l10 10M17 7 7 17"/></svg></span><span style="--k:4"><span class="st">Querés elegir un tratamiento solo por el precio.</span></span></li>
-        <li><span class="ic" style="--k:5"><svg viewBox="0 0 24 24" fill="none" stroke="var(--rose-d)" stroke-width="3" aria-hidden="true"><path pathLength="1" style="--k:5" d="M7 7l10 10M17 7 7 17"/></svg></span><span style="--k:5"><span class="st">Buscás una cirugía.</span></span></li></ul></div>
-    </div>
-    <div class="seal c" data-seal="3"><span class="gem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span><span><small>Pilar 4 de 5</small><b>Resultado natural, sin cambiar tus rasgos</b></span></div>
+    <div class="seal c" data-seal="3"><span class="gem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span><span><small>Pilar 4 de 5</small><b>Resultado natural, con cuidado preventivo</b></span></div>
   </div>
 </section>
 
@@ -617,9 +608,9 @@ footer p{margin:0 0 6px}
       <p class="kick" data-rv>05 · Dirección médica</p>
       <h2 data-rv style="--d:1">Dra. Patricia <em>Juárez</em></h2>
       <span class="cred" data-rv style="--d:2"><span class="tbd">Médica cirujana (UNC) · Especialista en dermatología (UBA)</span> · <span class="tbd">M.N. a confirmar</span></span>
-      <p data-rv style="--d:2">Dirige el Centro Juárez Alday, con 15 años de experiencia en dermatología clínica y estética.</p>
-      <blockquote data-rv style="--d:3">“La clave está en evaluar qué necesita cada rostro y diseñar un protocolo personalizado.”</blockquote>
-      <p data-rv style="--d:4">En Recoleta y en Pilar trabaja junto a un equipo médico y de cosmiatría que te acompaña también en el cuidado en casa.</p>
+      <p data-rv style="--d:2">Dirige el Centro Juárez Alday, con 20 años de experiencia en dermatología clínica y estética.</p>
+      <blockquote data-rv style="--d:3">“La clave está en evaluar qué necesita cada paciente y diseñar un protocolo personalizado.”</blockquote>
+      <p data-rv style="--d:4">La acompaña un equipo de profesionales médicos y de cosmiatría, formados y con años de experiencia, en Recoleta y en Pilar. Te siguen también en el cuidado de tu piel en casa.</p>
       <div class="seal" data-seal="4"><span class="gem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span><span><small>Pilar 5 de 5</small><b>Evaluación con la Dra.</b></span></div>
     </div>
   </div>
@@ -630,7 +621,7 @@ footer p{margin:0 0 6px}
   <div class="wrap">
     <p class="kick center thr" data-rv>06 · Tus dudas</p>
     <h2 class="center" data-rv style="--d:1">Las respuestas <em>dependen de vos</em></h2>
-    <p class="lead center" data-rv style="--d:2">Cuánto cuesta, cuántas sesiones, qué tratamiento: no tienen una respuesta única. Por eso te las respondemos por WhatsApp, con tu evaluación ya armada.</p>
+    <p class="lead center" data-rv style="--d:2">Qué tratamiento, cuántas sesiones, cuánto cuesta tu protocolo: no tienen una respuesta única. Te las responde la Dra. en tu consulta, después de evaluar tu piel.</p>
     <div class="locks" id="locks"></div>
     <div class="unlock center" data-rv><a class="cta gold" href="#calificar">Empezar mi evaluación <span class="arr" aria-hidden="true">→</span></a></div>
   </div>
@@ -641,7 +632,7 @@ footer p{margin:0 0 6px}
   <div class="wrap">
     <p class="kick center thr" data-rv>07 · Tu evaluación</p>
     <h2 class="center" data-rv style="--d:1">Contanos sobre <em>tu piel</em></h2>
-    <p class="lead center" data-rv style="--d:2;margin-bottom:18px">Unas pocas preguntas, de a una. Al final nos enviás tu evaluación por WhatsApp: ahí te respondemos tus dudas y coordinamos tu consulta.</p>
+    <p class="lead center" data-rv style="--d:2;margin-bottom:18px">Unas pocas preguntas, de a una. Al final nos enviás tu evaluación por WhatsApp: ahí coordinamos tu consulta con la Dra.</p>
     <div class="earned" id="earned" aria-label="Lo que te espera" data-rv style="--d:2"></div>
     <div class="quiz" id="quiz" aria-live="polite" data-rv="zoom" style="--d:3" data-clarity-mask="true"></div>
   </div>
@@ -670,6 +661,8 @@ const CFG={
   clarity:'zun3c6a51r',                      // ID del proyecto de Microsoft Clarity (cuenta development@, enmascarado Estricto). Vacío si lo carga GTM
   metaPrioridades:['alta','media'],          // solo estos leads calificados se mandan a Meta como Lead
   video:{src:'',poster:''},                  // video vertical 9:16 (mp4) y portada (webp)
+  /* CAMBIA CADA MES (lo confirma el centro): la consulta y las facilidades de pago vigentes */
+  mes:{nombre:'diciembre',consulta:'Consulta incluida en tu tratamiento por el mes de diciembre',pago:'3 y 6 cuotas sin interés con todos los bancos'},
   ig:'https://www.instagram.com/juarezalday_/'
 };
 /* Variantes por anuncio con códigos NEUTROS (Meta lee la URL: no poner nombres de tratamientos ni afecciones)
@@ -680,23 +673,25 @@ const VAR={
   a:{pre:'Contorno de ojos',h:'Una mirada *más descansada*, sin cambiar tus facciones',hook:'¿*Ojeras* y líneas finas que no se van con ninguna crema?',q:{zona:0,detalle:0}},
   b:{pre:'Firmeza y calidad de piel',h:'La firmeza se pierde por dentro. *Por eso se trabaja desde ahí.*',hook:'¿Querés mejorar el soporte y la *firmeza* de tu rostro?',q:{zona:0,detalle:1}},
   c:{pre:'Líneas de expresión',h:'Verte descansada, *con un resultado natural*',hook:'¿Las *líneas de expresión* te hacen ver más cansada?',q:{zona:0,detalle:1}},
-  d:{pre:'Celulitis y adiposidad localizada',h:'Lo que ves es solo una parte. *Primero evaluamos el tejido.*',hook:'La *celulitis* no empieza en la superficie',q:{zona:1}},
+  d:{pre:'Celulitis y adiposidad localizada',h:'Lo que ves es solo una parte. *Primero evaluamos tu piel.*',hook:'La *celulitis* no empieza en la superficie',q:{zona:1}},
   e:{pre:'Marcas, poros y textura',h:'Lo que hoy tapás con maquillaje *se puede trabajar desde adentro*',hook:'¿Marcas, poros o *textura irregular* que siguen ahí?',q:{zona:0,detalle:2}}
 };
 /* "¿Te identificás?": dolores que aparecen en su Instagram y en sus anuncios que mejor funcionan */
 const ID=[
-  'Me veo cansada, aunque haya dormido bien.',
+  'Mi mirada se ve cansada, aunque haya dormido bien.',
   'Siento que mi piel perdió firmeza con el paso del tiempo.',
   'Quiero mejorar sin que se note que me hice algo.',
-  'Probé cremas o sesiones sueltas y no sé qué necesita realmente mi piel.',
-  'Se acerca el verano y la celulitis me hace dudar de lo que me pongo.'
+  'No sé qué necesita realmente mi piel: ya probé cremas y sesiones sueltas.',
+  'Quiero un tratamiento corto y efectivo para la celulitis o la adiposidad localizada.'
 ];
 const IDMSG=['Tocá las que te pasan.',
   '<b>No sos la única.</b> Es algo que muchas pacientes sienten antes de empezar.',
   '<b>Te pasa lo mismo que a muchas de nuestras pacientes</b> antes de su primera consulta.',
   '<b>Tu perfil es el de nuestras pacientes.</b> El próximo paso es tu evaluación.'];
-const PILARES=['Diagnóstico primero','Protocolo a medida','Tecnología + inyectables','Resultado natural','Evaluación con la Dra.'];
-const DUDAS=['¿Qué tratamiento es para mí?','¿Cuánto cuesta mi protocolo?','¿Cuántas sesiones voy a necesitar?','¿Se va a notar que me hice algo?','¿La consulta de evaluación tiene costo?'];
+const PILARES=['Diagnóstico primero','Protocolo a medida','Tecnología + bioestimuladores','Resultado natural','Evaluación con la Dra.'];
+const DUDAS=['¿Qué tratamiento es para mí?','¿Cuánto cuesta mi protocolo?','¿Cuántas sesiones voy a necesitar?','¿Se va a notar que me hice algo?'];
+/* las que sí se responden en la página: cambian cada mes (CFG.mes) */
+const DUDAS_OK=()=>[['¿La consulta tiene costo?',CFG.mes.consulta+'.'],['¿Hay facilidades de pago?',`En ${CFG.mes.nombre}, ${CFG.mes.pago}.`]];
 
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -797,17 +792,20 @@ const TX=[ // [nombre, subtítulo, para qué, caso real del tratamiento (frase y
  ['Profhilo · Structura','Beyond anti-aging','Para la calidad y el sostén de la piel.',null],
  ['Sunekos','Regeneración','Para regenerar la piel y la mirada cansada.',null],
  ['Infini','Collagen remodeling','Para la firmeza, los poros y las marcas de acné.',null],
+ ['Doublo-S','Skin tightening','Para la firmeza y la flacidez del rostro.',null],
  ['Exosomas','Comunicación celular','Para potenciar la reparación de la piel.',null],
  ['Dermapen + péptidos','Skin refinement','Para la piel apagada y con textura.',null],
+ ['Cosmiatría','Skin longevity','Péptidos y cuidado profesional para la calidad de tu piel, en el centro y en casa.',null],
  ['Toxina botulínica','Expresión','Para suavizar las líneas de expresión, con un resultado natural.',null],
  ['Alidya','Beyond cellulite','Para la celulitis, desde su origen.',null],
  ['Mesostabyl','Adipose refinement','Para la adiposidad localizada.',null]
 ];
-/* lo que publicó el centro: reseñas y un testimonio en video, intercalados entre los tratamientos */
-const PROOF={2:{r:['Florencia','Un antes y un después en mi vida. El mejor centro Médico! Tienen equipos de primera y una calidad inmejorable tanto humana como profesional. Lo recomiendo 100%']},
- 4:{v:['Patricia Hernández','../media/pacientes.mp4','../media/pacientes.jpg']},
- 6:{r:['Catalina','El mejor lugar para tratar tu piel y que te traten bien, súper profesionales, pero sobretodo un grupo humano hermoso! Siempre voy a estar agradecida de encontrarlas. Son todo lo que esta bien, GRACIAS!']}};
-const POS=['70% 10%','20% 20%','80% 40%','30% 0%','60% 30%','10% 50%','85% 15%','40% 25%'];
+/* testimonios intercalados con los tratamientos (reunión del 18/12): arranca Patricia Hernández y alterna testimonio
+   y tratamiento. El centro manda 3 videos más: van en 1, 2 y 3 como {v:[nombre, video, portada]}, en lugar de las reseñas */
+const PROOF={0:{v:['Patricia Hernández','../media/pacientes.mp4','../media/pacientes.jpg']},
+ 1:{r:['Florencia','Un antes y un después en mi vida. El mejor centro Médico! Tienen equipos de primera y una calidad inmejorable tanto humana como profesional. Lo recomiendo 100%']},
+ 2:{r:['Catalina','El mejor lugar para tratar tu piel y que te traten bien, súper profesionales, pero sobretodo un grupo humano hermoso! Siempre voy a estar agradecida de encontrarlas. Son todo lo que esta bien, GRACIAS!']}};
+const POS=['70% 10%','20% 20%','80% 40%','50% 35%','30% 0%','60% 30%','25% 45%','10% 50%','85% 15%','40% 25%'];
 const PLAY='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
 const tcard=(t,i)=>`<article class="pc" role="listitem" style="--x:${POS[i].split(' ')[0]};--y:${POS[i].split(' ')[1]}"><span class="brandmini">JUAREZ ALDAY</span><h3 class="nm">${esc(t[0])}</h3><span class="en">${esc(t[1])}</span><p>${esc(t[2])}</p>${t[3]?`<p class="caso">${esc(t[3][1])}<cite>${esc(t[3][0])} · paciente</cite></p>`:''}<span class="ft"><span>Según evaluación</span><span>${String(i+1).padStart(2,'0')}</span></span></article>`;
 const pcard=p=>p.r?`<article class="pc rv" role="listitem"><span class="stars" aria-label="5 de 5 estrellas">★★★★★<small>Lo que cuentan</small></span><blockquote>${esc(p.r[1])}</blockquote><span class="who"><b>${esc(p.r[0])}</b>Paciente · reseña publicada por el centro</span></article>`
@@ -848,7 +846,8 @@ idg.querySelectorAll('.idb').forEach(b=>b.onclick=e=>{
 
 /* ===== 06 · dudas bloqueadas ===== */
 const LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
-$('#locks').innerHTML=DUDAS.map((d,i)=>`<a class="lk" href="#calificar" data-rv style="--d:${i}"><b>${esc(d)}${LOCK}</b><i class="bl" aria-hidden="true"></i><i class="bl" aria-hidden="true"></i><small>Te lo respondemos por WhatsApp al terminar tu evaluación</small></a>`).join('');
+$('#locks').innerHTML=DUDAS.map((d,i)=>`<a class="lk" href="#calificar" data-rv style="--d:${i}"><b>${esc(d)}${LOCK}</b><i class="bl" aria-hidden="true"></i><i class="bl" aria-hidden="true"></i><small>Te lo responde la Dra. en tu consulta</small></a>`).join('')
+ +DUDAS_OK().map((d,i)=>`<div class="lk open" data-rv style="--d:${DUDAS.length+i}"><b>${esc(d[0])}</b><p>${esc(d[1])}</p></div>`).join('');
 $$('.lk').forEach(a=>a.addEventListener('pointerdown',()=>{a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake')}));
 
 /* ===== aparición de cada bloque al entrar en pantalla ===== */
@@ -922,15 +921,15 @@ if(!calm){
 /* ===== 07 · evaluación =====
    Máximo 3 opciones por pregunta. Califica: tiene una sede cerca y busca empezar un plan (no solo un precio).
    Prioridad: según cuándo quiere empezar. A Meta solo va el Lead de prioridad alta o media (CFG.metaPrioridades). */
-const Z=[['Mi rostro','mirada, firmeza o textura'],['Mi cuerpo','celulitis o grasa localizada'],['Todavía no lo sé','quiero que me orienten']];
+const Z=[['Mi rostro','mirada, firmeza o calidad de piel'],['Mi cuerpo','celulitis o grasa localizada'],['Todavía no lo sé','quiero que me orienten']];
 /* [opción, aclaración, cómo se dice en el mensaje, eco en la pregunta siguiente, "para …" en la respuesta, tratamientos que suele evaluar la Dra.] */
 const D=[
  [['Mi mirada','se ve cansada: ojeras, líneas finas','mi mirada (ojeras, líneas finas)','El contorno de ojos tiene una piel más fina que el resto del rostro: por eso pide un abordaje propio.','tu mirada','Sunekos y Profhilo'],
-  ['La firmeza','menos soporte o líneas de expresión','la firmeza y las líneas de expresión','La firmeza depende de capas que no se ven: el colágeno, el sostén y la calidad del tejido.','la firmeza y las líneas de expresión','Profhilo Structura, Infini y toxina botulínica'],
-  ['La textura','manchas, poros o marcas','la textura de mi piel (manchas, poros o marcas)','Marcas, poros y textura se trabajan en profundidad y de forma progresiva.','la textura de tu piel','Infini, Exosomas y Dermapen con péptidos']],
- [['La celulitis','','la celulitis','La celulitis no empieza en la superficie: depende de cómo está ese tejido por dentro.','la celulitis','Alidya'],
-  ['La grasa localizada','no cede con dieta ni entrenamiento','la grasa localizada','La adiposidad localizada no siempre responde a la alimentación o al entrenamiento: por eso se evalúa el tejido.','la grasa localizada','Mesostabyl, con tecnología corporal'],
-  ['Las dos','','la celulitis y la grasa localizada','Celulitis y adiposidad suelen convivir: por eso el protocolo se arma después de evaluar el tejido.','la celulitis y la grasa localizada','Alidya y Mesostabyl, con tecnología corporal']]
+  ['La firmeza','flacidez, arrugas o líneas de expresión','la firmeza (flacidez, arrugas o líneas de expresión)','La firmeza depende de capas que no se ven: el colágeno, el sostén y la calidad de la dermis.','la firmeza y la flacidez','Profhilo, Infini y Doublo-S'],
+  ['La calidad de la piel','textura, manchas, poros o marcas','la calidad de mi piel (textura, manchas, poros o marcas)','La calidad de la piel se trabaja en profundidad y de forma progresiva: en el consultorio y con cosmiatría, con péptidos y cuidados de skin longevity.','la calidad de tu piel','Infini, Exosomas y cosmiatría con péptidos (skin longevity)']],
+ [['La celulitis','','la celulitis','La celulitis no empieza en la superficie: depende de lo que pasa por debajo de la piel.','la celulitis','Alidya'],
+  ['La grasa localizada','no cede con dieta ni entrenamiento','la grasa localizada','La adiposidad localizada no siempre responde a la alimentación o al entrenamiento: por eso primero se evalúa.','la grasa localizada','Mesostabyl, con tecnología corporal'],
+  ['Las dos','','la celulitis y la grasa localizada','Celulitis y adiposidad suelen convivir: por eso el protocolo se arma después de evaluarte.','la celulitis y la grasa localizada','Alidya y Mesostabyl, con tecnología corporal']]
 ];
 const SEDES=[['Recoleta','Av. Santa Fe 1731'],['Pilar','Officia Life, Av. Caamaño 1060'],['Ninguna me queda cerca','']];
 const QD={
@@ -938,12 +937,12 @@ const QD={
  detalle:{chip:'Lo que notás',t:()=>st.a.zona===1?'¿Qué es lo que más te molesta?':'Cuando te mirás al espejo, ¿qué es lo primero que notás?',o:()=>D[st.a.zona]},
  sede:{chip:'Sede',t:()=>'La consulta es presencial, con la Dra. ¿Qué sede te queda más cómoda?',o:()=>SEDES,
    no:{2:'La evaluación y los tratamientos se hacen en Recoleta o en Pilar, porque la Dra. necesita ver tu piel en persona. Si en algún momento te queda cerca, acá vamos a estar.'}},
- cuando:{chip:'Cuándo',t:()=>'¿Cuándo te gustaría empezar?',o:()=>[['Lo antes posible',''],['En las próximas semanas',''],['Más adelante','por ahora me estoy informando']],prio:['alta','media','baja']},
+ cuando:{chip:'Cuándo',t:()=>'¿Cuándo te gustaría empezar?',o:()=>[['Lo antes posible',''],['En las próximas semanas',''],['Solo estoy averiguando','']],prio:['alta','media','baja']},
  plan:{chip:'Busca',t:()=>'¿Qué estás buscando hoy?',h:'Cada protocolo es personal: por eso el valor se define después de la evaluación, junto con las opciones de pago.',o:()=>[['Empezar por una evaluación','y un plan a medida'],['Lo mismo, y conocer las opciones de pago',''],['Por ahora solo quiero saber precios','']],
    no:{2:'Te entendemos. Como cada protocolo se diseña después de evaluar tu piel, no trabajamos con precios de lista. Cuando quieras empezar por la evaluación, este es el lugar. Mientras tanto, en nuestro Instagram compartimos cómo trabajamos.'}}
 };
-const CONSENT='Acepto que el Centro Juárez Alday use estos datos para contactarme por mi consulta y para medir sus anuncios, según su política de privacidad.';
-const st={i:0,a:Object.assign({},V.q),c:{fn:'',ln:'',ok:false},exit:null,lead:null,ref:'',dir:''};
+const CONSENT='Al enviar por WhatsApp, aceptás que el Centro Juárez Alday use estos datos para contactarte por tu consulta y para medir sus anuncios, según su política de privacidad.';
+const st={i:0,a:Object.assign({},V.q),c:{fn:'',ln:''},exit:null,lead:null,ref:'',dir:''};
 const quiz=$('#quiz');
 /* View Transitions: si el navegador no las tiene o hay movimiento reducido, cambia como antes */
 const VT=!!document.startViewTransition&&!calm;
@@ -952,15 +951,16 @@ const vt=(fn,back)=>{if(!VT){fn();return}const d=document.documentElement;d.clas
   try{const t=document.startViewTransition(fn);t.ready.catch(()=>{});t.updateCallbackDone.catch(()=>{});t.finished.catch(()=>{}).finally(()=>{d.classList.remove('vtback');vtClear()})}catch(e){fn()}};
 const WAI='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 2s.8 2.3 1 2.5c.1.2 1.6 2.5 4 3.5 1.5.6 2 .7 2.8.6.4-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.2z"/></svg>';
 /* lo que se le responde por WhatsApp (las dudas de la sección 06, con lo que contó) */
-const porWA=()=>{const d=det();return [d?`Qué tratamiento te conviene para ${d[4]}`:'Qué tratamiento te conviene, según lo que buscás',
-  'Cuántas sesiones necesitarías',(st.a.plan===1?'El valor de tu protocolo y las opciones de pago':'El valor de tu protocolo'),'Día y horario para tu consulta en '+SEDES[st.a.sede][0]]};
+const porWA=()=>{const d=det();return [`Tu asesora te confirma los días y horarios disponibles en ${SEDES[st.a.sede][0]}`,
+  ...(st.a.plan===1?[`Facilidades de pago de ${CFG.mes.nombre}: ${CFG.mes.pago}`]:[]),
+  `En la consulta, la Dra. te dice qué tratamiento te conviene${d?' para '+d[4]:''}, cuántas sesiones y el valor`,CFG.mes.consulta]};
 const mobile=()=>matchMedia('(max-width:719px)').matches;
 const steps=()=>['zona',...(st.a.zona===2?[]:['detalle']),'sede','cuando','plan'];
 const det=()=>st.a.zona!==2&&st.a.detalle!=null?D[st.a.zona][st.a.detalle]:null;
 const objetivo=()=>det()?det()[2]:'que me orienten';
 const cuando=()=>QD.cuando.o()[st.a.cuando][0].toLowerCase();
 const prio=()=>QD.cuando.prio[st.a.cuando];
-const msg=()=>`Hola, soy ${st.c.fn} ${st.c.ln}. Quiero coordinar una consulta de evaluación (vengo de la web, ${CODE}-${st.ref}). Me interesa: ${objetivo()}. Sede: ${SEDES[st.a.sede][0]}. Cuándo: ${cuando()}. Me gustaría saber qué tratamiento me conviene, cuántas sesiones necesitaría y el valor${st.a.plan===1?', con las opciones de pago':''}.`;
+const msg=()=>`Hola, soy ${st.c.fn} ${st.c.ln}. Quiero coordinar una consulta de evaluación (vengo de la web, ${CODE}-${st.ref}). Me interesa: ${objetivo()}. Sede: ${SEDES[st.a.sede][0]}. Cuándo: ${cuando()}. Me gustaría coordinar mi consulta${st.a.plan===1?' y conocer las facilidades de pago':''}.`;
 const waNum=()=>st.a.sede===1?CFG.wa.pilar:CFG.wa.recoleta;
 const waUrl=()=>'#'; // versión de revisión: no abre WhatsApp
 let started=false,touched=false,formSeen=false;
@@ -995,7 +995,7 @@ const draw=()=>{
   }else if(st.lead){
     const W=porWA();
     h=`<div class="qbody"><span class="badge"><i>${CHECK.replace('<svg ','<svg width="12" height="12" ')}</i>Tu perfil califica</span><p class="qt" id="qt" tabindex="-1">${esc(st.c.fn)}, tu evaluación está lista.</p>
-      <p><b>Falta un paso: enviala por WhatsApp.</b> Ahí te respondemos:</p>
+      <p><b>Falta un paso: enviala por WhatsApp.</b> Lo que sigue:</p>
       <ul class="wal">${W.map((x,i)=>`<li style="--k:${i}">${WAI}<span>${esc(x)}</span></li>`).join('')}</ul>
       <a class="cta wa big" id="qWa" href="${esc(waUrl())}" rel="noopener">${WAI}Enviar por WhatsApp</a>
       <p class="retry">Versión de revisión: en la página publicada, este botón abre WhatsApp de la sede con este mensaje listo para enviar:</p><div class="bubble">${esc(msg())}</div>
@@ -1014,12 +1014,12 @@ const draw=()=>{
         +o.map((x,i)=>`<button type="button" class="opt" style="--k:${i}" data-i="${i}" aria-pressed="${st.a[k]===i}"><i>${'ABC'[i]}</i><span>${esc(x[0])}${x[1]?`<small>${esc(x[1])}</small>`:''}</span></button>`).join('')+'</div>';
     }else{
       const c=st.c;
-      h+=`<p class="qt" id="qt" tabindex="-1">Último paso: ¿cómo te llamás?</p><p class="qh">Al tocar el botón se abre WhatsApp con tu evaluación lista para enviar. Ahí te respondemos tus dudas.</p>
+      h+=`<p class="qt" id="qt" tabindex="-1">Último paso: ¿cómo te llamás?</p><p class="qh">Al tocar el botón se abre WhatsApp con tu evaluación lista para enviar. Ahí coordinamos tu consulta.</p>
       <form id="qForm" novalidate>
         <div class="row2"><div class="fld"><label for="fn">Nombre</label><input id="fn" autocomplete="given-name" autocapitalize="words" value="${esc(c.fn)}"></div><div class="fld"><label for="ln">Apellido</label><input id="ln" autocomplete="family-name" autocapitalize="words" value="${esc(c.ln)}"></div></div>
-        <label class="ok"><input type="checkbox" id="ok" ${c.ok?'checked':''}><span>${esc(CONSENT).replace('política de privacidad','<a class="tbd" href="#politica-de-privacidad">política de privacidad</a>')}</span></label>
         <div class="err" id="qErr" role="alert"></div>
         <button class="cta wa big" type="submit">${WAI}Enviar por WhatsApp</button>
+        <p class="ok">${esc(CONSENT).replace('política de privacidad','<a class="tbd" href="#politica-de-privacidad">política de privacidad</a>')}</p>
       </form>`;
     }
     h+='</div>';
@@ -1051,7 +1051,7 @@ const draw=()=>{
   quiz.querySelectorAll('a.cta.wa').forEach(a=>a.onclick=e=>{e.preventDefault();const r=$('.retry');if(r){r.textContent='Versión de revisión: acá se abriría WhatsApp. En esta propuesta no se envía nada.';r.style.color='var(--sage-d)'}});
   const f=$('#qForm');
   if(f){
-    const keep=()=>{st.c.fn=$('#fn').value.trim();st.c.ln=$('#ln').value.trim();st.c.ok=$('#ok').checked};
+    const keep=()=>{st.c.fn=$('#fn').value.trim();st.c.ln=$('#ln').value.trim()};
     f.oninput=keep;
     f.onsubmit=async e=>{
       e.preventDefault();keep();
@@ -1059,7 +1059,6 @@ const draw=()=>{
       f.querySelectorAll('input').forEach(i=>i.removeAttribute('aria-invalid'));
       if(st.c.fn.length<2)errs.push([bad('fn'),'Escribí tu nombre.']);
       if(st.c.ln.length<2)errs.push([bad('ln'),'Escribí tu apellido.']);
-      if(!st.c.ok)errs.push(['ok','Para seguir, necesitamos que aceptes el uso de tus datos.']);
       if(errs.length){$('#qErr').textContent=errs[0][1];$('#'+errs[0][0]).focus();return}
       await sendLead();st.opened=false;
       const fs=f.querySelector('button[type=submit]');if(VT){vtClear();if(fs)fs.style.viewTransitionName='qcta'}
