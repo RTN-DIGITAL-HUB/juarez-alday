@@ -505,6 +505,10 @@ footer p{margin:0 0 6px}
 .vid.pip.open{z-index:81;left:50%;top:50%;right:auto;bottom:auto;width:auto;height:min(84svh,640px);max-width:calc(100vw - 32px);border-radius:18px;translate:-50% -50%;cursor:default;animation:vopen .35s var(--ease) both!important}
 @keyframes vopen{from{opacity:0;transform:scale(.92)}}
 .vid.pip.open video{pointer-events:auto}
+.vsnd{display:none}
+.vid.snd:not(.pip) .vsnd,.vid.pip.open .vsnd{display:grid;place-items:center;position:absolute;left:12px;bottom:16px;z-index:4;width:42px;height:42px;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;cursor:pointer;pointer-events:none}
+.vid.snd:not(.pip),.vid.pip.open{cursor:pointer}
+.vid.pip.open .vbar{display:block}
 .vid.pip.open :is(.pipx,.piplab){display:none}
 .vid.pip.open .poster{display:flex}
 .vid.pip.open .vx{display:grid;place-items:center;position:absolute;top:10px;right:10px;z-index:4;width:42px;height:42px;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font:400 26px/1 "DM Sans",sans-serif;cursor:pointer}
@@ -907,14 +911,14 @@ if(!calm){
    const setPip=on=>{if(on===pip)return;
      if(on){sp.style.width=vid.offsetWidth+'px';sp.style.height=vid.offsetHeight+'px'}
      pip=on;sp.classList.toggle('on',on);vid.classList.toggle('pip',on);heroEl.classList.toggle('pipon',on);
-     if(video){if(!video.muted)video.controls=!on;if(on&&video.paused&&video.muted){video.loop=true;video.play().catch(()=>{})}}
+     if(video){video.controls=false;if(on&&video.paused&&video.muted){video.loop=true;video.play().catch(()=>{})}}
      label()};
    const check=()=>{if(open)return;const r=(pip?sp:vid).getBoundingClientRect();
      const t=txp.getBoundingClientRect(),enTx=t.top<innerHeight*.5&&t.bottom>innerHeight*.5; // en protocolos se corre: tapaba las flechas
      setPip(!closed&&!enTx&&r.bottom<bar.offsetHeight&&cal.getBoundingClientRect().top>innerHeight*.6)};
    const setOpen=on=>{if(on===open)return;open=on;
      vid.classList.toggle('open',on);heroEl.classList.toggle('vopen',on);bk.classList.toggle('on',on);root.classList.toggle('vlock',on);
-     if(on){if(video){if(!heard){heard=true;video.currentTime=0;dl('video_unmute')}video.loop=false;video.muted=false;video.controls=true;video.play().catch(()=>{});if(btn.isConnected)btn.remove()}
+     if(on){if(video){if(!heard){heard=true;video.currentTime=0;dl('video_unmute')}video.loop=false;video.muted=false;video.controls=false;video.play().catch(()=>{});if(btn.isConnected)btn.remove()}
        vx.focus({preventScroll:true});dl('pip_click',{accion:'abrir'})}
      else{if(video){video.controls=false;video.muted=true;video.loop=true;video.play().catch(()=>{})}dl('pip_click',{accion:'achicar'});check()}
      label()};
@@ -923,7 +927,17 @@ if(!calm){
    vx.onclick=e=>{e.stopPropagation();setOpen(false)};
    bk.onclick=()=>setOpen(false);
    addEventListener('keydown',e=>{if(open&&e.key==='Escape')setOpen(false)});
-   vid.addEventListener('click',e=>{if(pip&&!open&&e.target!==x)setOpen(true)});
+   /* sin los controles del navegador (en el iPhone tapaban el video y tocarlo lo pausaba): tocar el video
+      grande, o el de arriba cuando ya suena, solo le saca o le pone el sonido. Un botón chico muestra cómo está */
+   const snd=document.createElement('button');snd.type='button';snd.className='vsnd';vid.append(snd);
+   const ON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+   const OFF='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="m22 9-6 6M16 9l6 6"/></svg>';
+   const sndUpd=()=>{if(!video)return;snd.innerHTML=video.muted?OFF:ON;snd.setAttribute('aria-label',video.muted?'Activar el sonido':'Silenciar');vid.classList.toggle('snd',!btn.isConnected)};
+   const toggle=()=>{video.muted=!video.muted;if(video.paused)video.play().catch(()=>{});dl('pip_click',{accion:video.muted?'silenciar':'sonido'})};
+   if(video){video.addEventListener('volumechange',sndUpd);btn.addEventListener('click',()=>{video.controls=false;sndUpd()});sndUpd()}
+   vid.addEventListener('click',e=>{if(e.target===x||e.target===vx)return;
+     if(pip&&!open){setOpen(true);return}
+     if(video&&(open||!btn.isConnected)&&e.target!==btn&&!btn.contains(e.target))toggle()});
    if(video)['play','pause','volumechange'].forEach(ev=>video.addEventListener(ev,label));
    /* si ya lo empezó a escuchar arriba (con sonido), al abrirlo desde la ventanita sigue donde iba: no vuelve a empezar */
    if(video)video.addEventListener('volumechange',()=>{if(!video.muted)heard=true});
