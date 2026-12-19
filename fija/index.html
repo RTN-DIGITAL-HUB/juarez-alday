@@ -533,7 +533,6 @@ footer p{margin:0 0 6px}
     </div>
     <div class="vid" id="vid">
       <div class="poster" id="poster" aria-hidden="true"><b id="vHook">¿Sabés qué necesita <em>tu piel</em> hoy?</b><span>Dra. Patricia Juárez</span></div>
-      <span class="dur">3:00</span>
       <button class="unmute" id="unmute" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="m22 9-6 6M16 9l6 6"/></svg><span id="unmuteTxt">Tocá para escuchar</span></button>
       <span class="cap" aria-hidden="true">"…no se trata de elegir un producto"</span>
       <i class="vbar" id="vbar"></i>
@@ -672,7 +671,7 @@ const CFG={
   pixel:'',                                  // ID del píxel de Meta. Lo carga la landing (así el Lead lleva la coincidencia avanzada); GTM no lo vuelve a cargar
   clarity:'zun3c6a51r',                      // ID del proyecto de Microsoft Clarity (cuenta development@, enmascarado Estricto). Vacío si lo carga GTM
   metaPrioridades:['alta','media'],          // solo estos leads calificados se mandan a Meta como Lead
-  video:{src:'',poster:''},                  // video vertical 9:16 (mp4) y portada (webp)
+  video:{src:'../media/pacientes.mp4',poster:'../media/pacientes.jpg'}, // MUESTRA (solo revisión): testimonio de Patricia Hernández hasta que llegue «Para Ti»                  // video vertical 9:16 (mp4) y portada (webp)
   /* CAMBIA CADA MES (lo confirma el centro): la consulta y las facilidades de pago vigentes */
   mes:{nombre:'diciembre',consulta:'Consulta incluida en tu tratamiento por el mes de diciembre',pago:'3 y 6 cuotas sin interés con todos los bancos'},
   ig:'https://www.instagram.com/juarezalday_/'
@@ -903,7 +902,7 @@ if(!calm){
    const lab=document.createElement('span');lab.className='piplab';vid.append(lab);
    const bk=document.createElement('div');bk.className='vbk';document.body.append(bk);
    const heroEl=$('.hero'),cal=$('#calificar'),txp=$('#txPin'),root=document.documentElement;let pip=false,closed=false,open=false,heard=false;
-   const label=()=>{lab.textContent=!video?'Mirá el video de la Dra.':video.muted?'Tocá para escuchar a la Dra.':'Tocá para verlo grande'};
+   const label=()=>{lab.textContent=!video?'Mirá el video de la Dra.':video.muted?'Video de muestra · tocá para escuchar':'Tocá para verlo grande'};
    const setPip=on=>{if(on===pip)return;
      if(on){sp.style.width=vid.offsetWidth+'px';sp.style.height=vid.offsetHeight+'px'}
      pip=on;sp.classList.toggle('on',on);vid.classList.toggle('pip',on);heroEl.classList.toggle('pipon',on);
