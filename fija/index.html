@@ -232,7 +232,7 @@ button,a,input,summary,label{-webkit-tap-highlight-color:transparent}
 .pc.rv .who{border-top:1px solid var(--line);padding-top:10px;font-size:12.5px;color:var(--ink2)}
 .pc.rv .who b{display:block;font-size:15px;color:var(--ink);font-weight:700}
 /* testimonio en video: portada, se reproduce con sonido al tocar */
-.pc.tv{padding:0;background:#161210 var(--poster) center/cover no-repeat}
+.pc.tv{padding:0;background:#161210 var(--poster) center 12%/cover no-repeat} /* arriba: que no corte las caras */
 .pc.tv::after{background:linear-gradient(180deg,rgba(0,0,0,.15) 30%,rgba(0,0,0,.78))}
 .pc.tv .tvin{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:flex-end;padding:22px 20px;gap:4px;text-align:left;color:#fff;background:none;border:0;font:inherit;cursor:pointer}
 .pc.tv .tvin small{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
@@ -827,16 +827,18 @@ const TX=[ // [nombre, subtítulo, para qué, caso real del tratamiento (frase y
  ['Alidya','Beyond cellulite','Para la celulitis, desde su origen.',null],
  ['Mesostabyl','Adipose refinement','Para la adiposidad localizada.',null]
 ];
-/* testimonios intercalados con los tratamientos (reunión del 18/12): arranca Patricia Hernández y alterna testimonio
-   y tratamiento. El centro manda 3 videos más: van en 1, 2 y 3 como {v:[nombre, video, portada]}, en lugar de las reseñas */
-const PROOF={0:{v:['Patricia Hernández','../media/pacientes.mp4','../media/pacientes.jpg']},
- 1:{r:['Florencia','Un antes y un después en mi vida. El mejor centro Médico! Tienen equipos de primera y una calidad inmejorable tanto humana como profesional. Lo recomiendo 100%']},
- 2:{r:['Catalina','El mejor lugar para tratar tu piel y que te traten bien, súper profesionales, pero sobretodo un grupo humano hermoso! Siempre voy a estar agradecida de encontrarlas. Son todo lo que esta bien, GRACIAS!']}};
+/* videos intercalados con los tratamientos (reunión del 18/12): arranca Patricia Hernández y alterna video y tratamiento.
+   {v:[nombre, video, portada, rótulo, invitación]}. El de Doublo-S no es un testimonio: explica el tratamiento, por eso
+   va justo antes de su tarjeta. También acepta reseñas escritas: {r:[nombre, texto]} */
+const PROOF={0:{v:['Patricia Hernández','../media/pacientes.mp4','../media/pacientes.jpg','Testimonio','Escuchala']},
+ 1:{v:['Florencia Ortiz','../media/florencia.mp4','../media/florencia.jpg','Testimonio','Escuchala']},
+ 2:{v:['Anamá Ferreira','../media/anama.mp4','../media/anama.jpg','Testimonio','Mirá su visita']},
+ 3:{v:['Doublo-S','../media/doublo.mp4','../media/doublo.jpg','El tratamiento','Mirá cómo es']}};
 const POS=['70% 10%','20% 20%','80% 40%','50% 35%','30% 0%','60% 30%','25% 45%','10% 50%','85% 15%','40% 25%'];
 const PLAY='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
 const tcard=(t,i)=>`<article class="pc" role="listitem" style="--x:${POS[i].split(' ')[0]};--y:${POS[i].split(' ')[1]}"><span class="brandmini">JUAREZ ALDAY</span><h3 class="nm">${esc(t[0])}</h3><span class="en">${esc(t[1])}</span><p>${esc(t[2])}</p>${t[3]?`<p class="caso">${esc(t[3][1])}<cite>${esc(t[3][0])} · paciente</cite></p>`:''}<span class="ft"><span>Según evaluación</span><span>${String(i+1).padStart(2,'0')}</span></span></article>`;
 const pcard=p=>p.r?`<article class="pc rv" role="listitem"><span class="stars" aria-label="5 de 5 estrellas">★★★★★<small>Lo que cuentan</small></span><blockquote>${esc(p.r[1])}</blockquote><span class="who"><b>${esc(p.r[0])}</b>Paciente · reseña publicada por el centro</span></article>`
- :`<article class="pc tv" role="listitem" style="--poster:url('${p.v[2]}')"><button type="button" class="tvin" data-src="${esc(p.v[1])}" aria-label="Ver el testimonio de ${esc(p.v[0])}, con sonido"><small>Testimonio</small><b>${esc(p.v[0])}</b><span><i>${PLAY}</i>Escuchala</span></button></article>`;
+ :`<article class="pc tv" role="listitem" style="--poster:url('${p.v[2]}')"><button type="button" class="tvin" data-src="${esc(p.v[1])}" aria-label="Ver el video: ${esc(p.v[3])}, ${esc(p.v[0])}, con sonido"><small>${esc(p.v[3])}</small><b>${esc(p.v[0])}</b><span><i>${PLAY}</i>${esc(p.v[4])}</span></button></article>`;
 const tx=$('#tx');
 tx.innerHTML=TX.map((t,i)=>(PROOF[i]?pcard(PROOF[i]):'')+tcard(t,i)).join('')
  +`<article class="pc end" role="listitem"><b>¿Cuál es el tuyo?</b><p>Lo define la Dra. en tu evaluación, según tu piel y lo que buscás.</p><a class="cta gold" href="#calificar">Empezar mi evaluación</a></article>`;
