@@ -57,7 +57,6 @@ button,a,input,summary,label{-webkit-tap-highlight-color:transparent}
 .draftbar{display:none;background:#e8f0fb;color:#1d3f6e;font-size:13px;line-height:1.4;padding:7px 16px;text-align:center}
 .draft .draftbar{display:block}
 .draft .tbd{outline:1.5px dashed #3b74c4;outline-offset:2px;background:rgba(80,140,220,.12);border-radius:3px}
-.draft .ph.tbd{background:var(--camel)}
 
 /* ===== aparición al entrar en pantalla ===== */
 .js.ready [data-rv]{opacity:0;transform:translateY(22px);transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:calc(var(--d,0)*110ms)}
@@ -301,14 +300,8 @@ button,a,input,summary,label{-webkit-tap-highlight-color:transparent}
 .js .fitc path{transition:stroke-dashoffset .6s var(--ease);transition-delay:calc(.45s + var(--k)*220ms)}
 .js .fitc.no .st{transition:background-size .9s var(--ease);transition-delay:calc(.6s + var(--k)*220ms)}
 
-/* ===== 05 · la Dra.: la foto se revela con un marco dorado ===== */
-.doc{display:grid;gap:30px;align-items:center}
-.phw{position:relative;max-width:320px;width:86%;margin-inline:auto;isolation:isolate}
-.phw::after{content:"";position:absolute;inset:14px -14px -14px 14px;border:1px solid var(--gold);border-radius:18px;z-index:-1;transition:clip-path 1.2s .5s cubic-bezier(.7,0,.2,1)}
-.js.ready .phw:not(.in)::after{clip-path:inset(0 100% 100% 0)}
-.phw.in::after{clip-path:inset(0 0 0 0)}
-.ph{aspect-ratio:4/5;border-radius:18px;background:linear-gradient(160deg,#cfc6bd,var(--camel));display:grid;place-items:center;color:#fff;font:300 48px "DM Sans",sans-serif;letter-spacing:.08em;text-align:center}
-.ph small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-top:6px}
+/* ===== 05 · la Dra.: sin foto (el centro no la mandó, 22/12): solo el texto, en una columna ===== */
+.doc{max-width:760px}
 .doc .cred{display:block;color:var(--ink2);font-size:15px;margin-bottom:14px}
 .doc blockquote{margin:18px 0;padding-left:16px;border-left:2px solid var(--gold);font:italic 500 23px/1.3 "Cormorant Garamond",serif;color:var(--ink)}
 .doc p{color:var(--ink2)}
@@ -407,8 +400,6 @@ footer p{margin:0 0 6px}
  .idg{grid-template-columns:1fr 1fr}
  .locks{grid-template-columns:1fr 1fr}
  .idg>:last-child:nth-child(odd),.locks>:last-child:nth-child(odd){grid-column:1/-1}
- .doc{grid-template-columns:340px minmax(0,1fr);gap:64px}
- .phw{width:100%}
  footer .cols{grid-template-columns:repeat(3,minmax(0,1fr))}
  .sticky{display:none}
  .desk{display:block}
@@ -620,11 +611,10 @@ footer p{margin:0 0 6px}
 <!-- 05 · La Dra. -->
 <section class="alt" id="dra" data-chap="<b>05</b> · La Dra.">
   <div class="wrap doc">
-    <div class="phw" data-rv="mask"><div class="ph tbd" role="img" aria-label="Espacio para la foto de la Dra. Patricia Juárez">PJ<small>Foto en blanco y negro</small></div></div>
     <div>
       <p class="kick" data-rv>05 · Dirección médica</p>
       <h2 data-rv style="--d:1">Dra. Patricia <em>Juárez</em></h2>
-      <span class="cred" data-rv style="--d:2"><span class="tbd">Médica cirujana (UNC) · Especialista en dermatología (UBA)</span> · M.N. 102925</span>
+      <span class="cred" data-rv style="--d:2">M.N. 102925</span>
       <p data-rv style="--d:2">Dirige el Centro Juárez Alday, con 20 años de experiencia en dermatología clínica y estética.</p>
       <blockquote data-rv style="--d:3">“La clave está en evaluar qué necesita cada paciente y diseñar un protocolo personalizado.”</blockquote>
       <p data-rv style="--d:4">La acompaña un equipo de profesionales médicos y de cosmiatría, formados y con años de experiencia, en Recoleta y en Pilar. Te siguen también en el cuidado de tu piel en casa.</p>
@@ -673,10 +663,11 @@ footer p{margin:0 0 6px}
 const CFG={
   draft:false,                                // false para publicar: saca la barra y las marcas punteadas
   wa:{recoleta:'',pilar:''},                 // VERSIÓN DE REVISIÓN: sin números
-  webhook:'',                                // URL propia (servidor) que recibe el lead y reenvía el evento a la API de conversiones de Meta
-  pixel:'',                                  // ID del píxel de Meta. Lo carga la landing (así el Lead lleva la coincidencia avanzada); GTM no lo vuelve a cargar
+  webhook:'https://app.intrakio.com/api/atribucion-web/45512987-575b-4821-a38a-a3fed7b7b11a', // el CRM (Intrakio), panel Juárez Alday: une este envío con el WhatsApp por el nombre y repite la conversión a Meta con el teléfono
+  pixel:'1525371679440722',                  // ID del píxel de Meta. Lo carga la landing (así la conversión lleva la coincidencia avanzada); GTM no lo vuelve a cargar
+  metaEvento:'JA_Completo',                  // conversión en Meta: evento custom, nombre neutro y sin parámetros. El CRM / API de conversiones usa este mismo nombre
   clarity:'zun3c6a51r',                      // ID del proyecto de Microsoft Clarity (cuenta development@, enmascarado Estricto). Vacío si lo carga GTM
-  metaPrioridades:['alta','media'],          // solo estos leads calificados se mandan a Meta como Lead
+  metaPrioridades:['alta','media'],          // solo estos leads calificados se mandan a Meta (con CFG.metaEvento)
   video:{src:'../media/dra.mp4',poster:'../media/dra.jpg'}, // video vertical 9:16 (mp4) y portada: «Para Ti» con la Dra. (lo mandó el centro, 21/12)
   /* CAMBIA CADA MES (lo confirma el centro): la consulta y las facilidades de pago vigentes */
   mes:{nombre:'diciembre',consulta:'Consulta incluida en tu tratamiento por el mes de diciembre',pago:'3 y 6 cuotas sin interés con todos los bancos'},
@@ -735,13 +726,20 @@ const cookie=n=>decodeURIComponent((document.cookie.match('(?:^|; )'+n+'=([^;]*)
 const fbc=()=>cookie('_fbc')||(origen.fbclid?`fb.1.${origen.fbclid_t||Date.now()}.${origen.fbclid}`:'');
 const sha=async s=>{if(!s||!window.crypto||!crypto.subtle)return '';const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
 const normName=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z]/g,'');
-/* referencia corta de cada evaluación: va en el mensaje de WhatsApp para que el CRM la una con las respuestas */
-const mkRef=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let r='';const n=crypto.getRandomValues?crypto.getRandomValues(new Uint8Array(4)):[0,0,0,0].map(()=>Math.random()*256|0);for(const x of n)r+=a[x%a.length];return r};
+/* referencia de cada evaluación (versión y variante + 10 letras): va solo al CRM. En el mensaje de WhatsApp no hay
+   código: el CRM une el chat por el «soy Nombre Apellido» del principio, así que ese comienzo no se cambia */
+const mkRef=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let r='';const n=crypto.getRandomValues?crypto.getRandomValues(new Uint8Array(10)):Array.from({length:10},()=>Math.random()*256|0);for(const x of n)r+=a[x%a.length];return r};
 
-/* píxel de Meta: solo PageView al cargar. El único evento que se le manda después es Lead calificado */
-if(CFG.pixel&&!window.fbq){
+/* píxel de Meta: solo PageView al cargar. El único evento que la página le manda después es la conversión (CFG.metaEvento) */
+if(false&&CFG.pixel&&!window.fbq){
   !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
-  sha(XID).then(h=>{fbq('init',CFG.pixel,h?{external_id:h}:{});fbq('track','PageView')});
+  /* autoConfig apagado: si no, el píxel manda solo el texto de cada botón que tocan y los datos de la página (título y
+     descripción), que hablan de consulta y tratamientos. Va antes del init */
+  fbq('set','autoConfig',false,CFG.pixel);
+  fbq.disablePushState=true; // si no, tocar un botón que baja al formulario (#calificar) cuenta otro PageView
+  /* sin datos en este init: Meta solo acepta los datos de la persona una vez por píxel, y la conversión los manda todos juntos
+     (nombre, apellido, país y external_id). Con external_id acá, la conversión salía sin nombre ni apellido */
+  fbq('init',CFG.pixel);fbq('track','PageView');
 }
 /* Microsoft Clarity: mapas de calor, scroll y grabaciones. La cola existe siempre, así los eventos esperan
    aunque Clarity lo cargue GTM más tarde. El formulario y "¿Te identificás?" van enmascarados (data-clarity-mask) */
@@ -880,7 +878,7 @@ $('#locks').innerHTML=DUDAS.map((d,i)=>`<a class="lk" href="#calificar" data-rv 
 $$('.lk').forEach(a=>a.addEventListener('pointerdown',()=>{a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake')}));
 
 /* ===== aparición de cada bloque al entrar en pantalla ===== */
-const watch='[data-rv],.tx,.fitc,.phw,.seal';
+const watch='[data-rv],.tx,.fitc,.seal';
 if('IntersectionObserver' in window&&!calm){
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');if(e.target.dataset.seal)setTimeout(()=>earn(+e.target.dataset.seal),450);io.unobserve(e.target)}}),{rootMargin:'0px 0px -10% 0px',threshold:.15});
   $$(watch).forEach(el=>io.observe(el));
@@ -962,7 +960,7 @@ if(!calm){
 
 /* ===== 07 · evaluación =====
    Máximo 3 opciones por pregunta. Califica: tiene una sede cerca y busca empezar un plan (no solo un precio).
-   Prioridad: según cuándo quiere empezar. A Meta solo va el Lead de prioridad alta o media (CFG.metaPrioridades). */
+   Prioridad: según cuándo quiere empezar. A Meta solo va el envío de prioridad alta o media (CFG.metaPrioridades). */
 const Z=[['Mi rostro','mirada, firmeza o calidad de piel'],['Mi cuerpo','celulitis o grasa localizada'],['Todavía no lo sé','quiero que me orienten']];
 /* [opción, aclaración, cómo se dice en el mensaje, eco en la pregunta siguiente, "para …" en la respuesta, tratamientos que suele evaluar la Dra.] */
 const D=[
@@ -1002,32 +1000,32 @@ const det=()=>st.a.zona!==2&&st.a.detalle!=null?D[st.a.zona][st.a.detalle]:null;
 const objetivo=()=>det()?det()[2]:'que me orienten';
 const cuando=()=>QD.cuando.o()[st.a.cuando][0].toLowerCase();
 const prio=()=>QD.cuando.prio[st.a.cuando];
-const msg=()=>`Hola, soy ${st.c.fn} ${st.c.ln}. Quiero coordinar una consulta de evaluación (vengo de la web, ${CODE}-${st.ref}). Me interesa: ${objetivo()}. Sede: ${SEDES[st.a.sede][0]}. Cuándo: ${cuando()}. Me gustaría coordinar mi consulta${st.a.plan===1?' y conocer las facilidades de pago':''}.`;
+const msg=()=>`Hola, soy ${st.c.fn} ${st.c.ln}. Quiero coordinar una consulta de evaluación (vengo de la web). Me interesa: ${objetivo()}. Sede: ${SEDES[st.a.sede][0]}. Cuándo: ${cuando()}. Me gustaría coordinar mi consulta${st.a.plan===1?' y conocer las facilidades de pago':''}.`;
 const waNum=()=>st.a.sede===1?CFG.wa.pilar:CFG.wa.recoleta;
 const waUrl=()=>'#'; // versión de revisión: no abre WhatsApp
 let started=false,touched=false,formSeen=false;
 
-/* envío del lead calificado: webhook propio (CRM + API de conversiones) y píxel */
+/* envío del lead calificado: al CRM y al píxel */
 const sendLead=async()=>{
   st.ref=mkRef();
   const id='lead-'+uid(),p=prio(),toMeta=CFG.metaPrioridades.includes(p);
-  /* sin teléfono: el servidor lo suma (ph) cuando llega el WhatsApp con la referencia, con el mismo event_id */
+  /* sin teléfono: el CRM manda la misma conversión con el teléfono (mismo event_id) cuando llega el WhatsApp */
   const ud={fn:await sha(normName(st.c.fn)),ln:await sha(normName(st.c.ln)),country:await sha('ar'),external_id:await sha(XID)};
   Object.keys(ud).forEach(k=>{if(!ud[k])delete ud[k]});
-  const custom={content_name:'consulta_evaluacion',lead_quality:p,sede:st.a.sede===1?'pilar':'recoleta'}; // sin afecciones ni tratamientos
-  const meta=toMeta?{event_name:'Lead',event_time:Math.floor(Date.now()/1000),event_id:id,action_source:'website',
-    event_source_url:location.origin+location.pathname+(vkey!=='general'?'?v='+vkey:''),
-    user_data:Object.assign(Object.fromEntries(Object.entries(ud).map(([k,v])=>[k,[v]])),{fbc:fbc()||undefined,fbp:cookie('_fbp')||undefined,client_user_agent:navigator.userAgent}),
-    custom_data:custom}:null;
-  if(toMeta&&window.fbq){if(CFG.pixel)fbq('init',CFG.pixel,ud);fbq('track','Lead',custom,{eventID:id})}
-  const r={};steps().forEach(k=>{if(st.a[k]!=null)r[k]=QD[k].o()[st.a[k]][0]});
-  const data={landing:CODE,referencia:CODE+'-'+st.ref,variante:vkey,fecha:new Date().toISOString(),external_id:XID,
-    contacto:{nombre:st.c.fn,apellido:st.c.ln},
-    respuestas:r,identificacion:[...picked].sort().map(i=>ID[i]),prioridad:p,
-    consentimiento:{acepto:true,texto:CONSENT,fecha:new Date().toISOString()},origen,meta};
-  if(false&&CFG.webhook){try{navigator.sendBeacon(CFG.webhook,new Blob([JSON.stringify(data)],{type:'application/json'}))}catch(e){}}
-  dl(toMeta?'lead_qualified':'lead_nurture',{lead_quality:p,sede:custom.sede});
-  st.lead=data;return data;
+  const sede=st.a.sede===1?'pilar':'recoleta';
+  /* a Meta, sin parámetros: la prioridad y la sede van solo al dataLayer */
+  if(toMeta&&window.fbq){if(CFG.pixel)fbq('init',CFG.pixel,ud);fbq('trackCustom',CFG.metaEvento,{},{eventID:id})}
+  /* al CRM, solo lo que hace falta para unir el chat y medir el anuncio: ninguna respuesta del formulario ni de
+     «¿Te identificás?». La IP y el navegador los toma el servidor. Va como texto: con application/json el navegador
+     pide permiso antes (CORS) y el envío se pierde al abrir WhatsApp */
+  const crm=JSON.stringify({token:CODE+'-'+st.ref,nombre:st.c.fn,apellido:st.c.ln,externalId:ud.external_id,
+    fbc:fbc()||undefined,fbp:cookie('_fbp')||undefined,gclid:origen.gclid,
+    landingUrl:location.origin+'/', // solo el dominio: la ruta (/diagnostico/) no va a Meta
+    utm_source:origen.utm_source,utm_medium:origen.utm_medium,utm_campaign:origen.utm_campaign,utm_content:origen.utm_content,utm_term:origen.utm_term,
+    evento:toMeta?{nombre:CFG.metaEvento,id}:undefined});
+  if(false&&CFG.webhook){try{navigator.sendBeacon(CFG.webhook,crm)||fetch(CFG.webhook,{method:'POST',body:crm,keepalive:true,mode:'no-cors'}).catch(()=>{})}catch(e){}}
+  dl(toMeta?'lead_qualified':'lead_nurture',{lead_quality:p,sede});
+  st.lead=true;
 };
 
 const draw=()=>{
