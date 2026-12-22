@@ -602,8 +602,8 @@ footer p{margin:0 0 6px}
 const CFG={
   draft:false,                                // false para publicar: saca la barra y las marcas punteadas
   wa:{recoleta:'',pilar:''},                 // VERSIÓN DE REVISIÓN: sin números
-  webhook:'https://app.intrakio.com/api/atribucion-web/45512987-575b-4821-a38a-a3fed7b7b11a', // el CRM (Intrakio), panel Juárez Alday: une este envío con el WhatsApp por el nombre y repite la conversión a Meta con el teléfono
-  pixel:'1525371679440722',                  // ID del píxel de Meta. Lo carga la landing (así la conversión lleva la coincidencia avanzada); GTM no lo vuelve a cargar
+  webhook:'', // el CRM (Intrakio), panel Juárez Alday: une este envío con el WhatsApp por el nombre y repite la conversión a Meta con el teléfono
+  pixel:'',                  // ID del píxel de Meta. Lo carga la landing (así la conversión lleva la coincidencia avanzada); GTM no lo vuelve a cargar
   metaEvento:'JA_Completo',                  // conversión en Meta: evento custom, nombre neutro y sin parámetros. El CRM / API de conversiones usa este mismo nombre
   clarity:'zun3c6a51r',                      // ID del proyecto de Microsoft Clarity (cuenta development@, enmascarado Estricto). Vacío si lo carga GTM
   metaPrioridades:['alta','media'],          // solo estos leads calificados se mandan a Meta (con CFG.metaEvento)
