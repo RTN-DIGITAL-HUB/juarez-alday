@@ -718,8 +718,12 @@ const metaRmk=(ev,p)=>{let n=META_RMK[ev];
 const dl=(ev,p={})=>{dataLayer.push(Object.assign({event:ev,variante:vkey,landing:LANDING},p));
   try{metaRmk(ev,p)}catch(e){}
   try{clarity('event',ev==='seccion_vista'?'seccion_'+p.seccion:ev);if(ETAPA[ev])ctag('etapa',ETAPA[ev]);if(p.lead_quality)ctag('prioridad',p.lead_quality)}catch(e){}};
-/* cada sección cuenta una vez cuando llega al centro de la pantalla: muestra hasta dónde baja la gente */
-{const seen=new Set();const io=new IntersectionObserver(es=>es.forEach(e=>{const id=e.target.id;if(e.isIntersecting&&!seen.has(id)){seen.add(id);dl('seccion_vista',{seccion:id.replace(/-/g,'_')})}}),{rootMargin:'-45% 0px -50% 0px'});
+/* cada sección cuenta una vez cuando se queda 0,7 segundos en el centro de la pantalla: muestra hasta dónde baja la gente.
+   Esa espera evita contar las que pasan de largo cuando un botón baja solo al formulario (23/12): si no, JA_Recorrido
+   y la lectura del recorrido contaban a cualquiera que tocaba «Ver si es para mí» */
+{const seen=new Set(),wait=new Map();const io=new IntersectionObserver(es=>es.forEach(e=>{const id=e.target.id;if(seen.has(id))return;
+   if(e.isIntersecting){if(!wait.has(id))wait.set(id,setTimeout(()=>{wait.delete(id);seen.add(id);dl('seccion_vista',{seccion:id.replace(/-/g,'_')})},700))}
+   else if(wait.has(id)){clearTimeout(wait.get(id));wait.delete(id)}}),{rootMargin:'-45% 0px -50% 0px'});
  document.querySelectorAll('main>section[id]').forEach(x=>io.observe(x))}
 /* qué botón lleva a la evaluación */
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href="#calificar"]');if(!a)return;
