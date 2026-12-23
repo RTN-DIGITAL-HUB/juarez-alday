@@ -636,7 +636,7 @@ const normName=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''
    código: el CRM une el chat por el «soy Nombre Apellido» del principio, así que ese comienzo no se cambia */
 const mkRef=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let r='';const n=crypto.getRandomValues?crypto.getRandomValues(new Uint8Array(10)):Array.from({length:10},()=>Math.random()*256|0);for(const x of n)r+=a[x%a.length];return r};
 
-/* píxel de Meta: solo PageView al cargar. El único evento que la página le manda después es la conversión (CFG.metaEvento) */
+/* píxel de Meta: PageView al cargar. Después la página le manda la conversión (CFG.metaEvento) y los eventos de remarketing (metaRmk, más abajo) */
 if(false&&CFG.pixel&&!window.fbq){
   !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
   /* autoConfig apagado: si no, el píxel manda solo el texto de cada botón que tocan y los datos de la página (título y
@@ -657,7 +657,17 @@ ctag('variante',vkey);ctag('landing',LANDING);['utm_source','utm_campaign','utm_
    Cada evento va al dataLayer y, con el mismo nombre, a Clarity (para filtrar grabaciones y armar embudos) */
 window.dataLayer=window.dataLayer||[];
 const ETAPA={quiz_start:'empezo',form_view:'nombre',quiz_exit:'no_califica',lead_nurture:'envio_mas_adelante',lead_qualified:'envio_calificado',contact_whatsapp:'whatsapp'};
+/* remarketing en Meta: arman públicos, no son conversiones. Nombres neutros, sin parámetros y una vez por página.
+   Los manda la página: si se instala GTM, no crear ahí estas seis etiquetas, porque se contarían dos veces */
+const META_RMK={quiz_start:'JA_Inicio',form_view:'JA_UltimoPaso',lead_nurture:'JA_MasAdelante',quiz_exit:'JA_Cierre'};
+const META_SEC={larga:'para_vos',fija:'para_vos',mezcla:'dra',precio:'dra',corta:'metodo',diagnostico:'por_que'}; // sección que cuenta como JA_Recorrido
+const rmkYa=new Set(),rmkVid=new Set();
+const metaRmk=(ev,p)=>{let n=META_RMK[ev];
+  if(ev==='seccion_vista'&&p.seccion===META_SEC[LANDING])n='JA_Recorrido';
+  if(ev==='video_unmute'||(ev==='video_progress'&&p.video_pct===50)){rmkVid.add(ev);if(rmkVid.size===2)n='JA_Video50'} // activó el sonido y pasó la mitad
+  if(!n||rmkYa.has(n)||!window.fbq)return;rmkYa.add(n);fbq('trackCustom',n)};
 const dl=(ev,p={})=>{dataLayer.push(Object.assign({event:ev,variante:vkey,landing:LANDING},p));
+  try{metaRmk(ev,p)}catch(e){}
   try{clarity('event',ev==='seccion_vista'?'seccion_'+p.seccion:ev);if(ETAPA[ev])ctag('etapa',ETAPA[ev]);if(p.lead_quality)ctag('prioridad',p.lead_quality)}catch(e){}};
 /* cada sección cuenta una vez cuando llega al centro de la pantalla: muestra hasta dónde baja la gente */
 {const seen=new Set();const io=new IntersectionObserver(es=>es.forEach(e=>{const id=e.target.id;if(e.isIntersecting&&!seen.has(id)){seen.add(id);dl('seccion_vista',{seccion:id.replace(/-/g,'_')})}}),{rootMargin:'-45% 0px -50% 0px'});
