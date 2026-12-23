@@ -775,7 +775,6 @@ const WAI='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path
 const porWA=()=>{const d=det();return [`Tu asesora te confirma los días y horarios disponibles en ${SEDES[st.a.sede][0]}`,
   ...(st.a.plan===1?[`Facilidades de pago de ${CFG.mes.nombre}: ${CFG.mes.pago}`]:[]),
   `En la consulta, la Dra. te dice qué tratamiento te conviene${d?' para '+d[4]:''}, cuántas sesiones y el valor`,CFG.mes.consulta]};
-const mobile=()=>matchMedia('(max-width:719px)').matches;
 const steps=()=>['zona',...(st.a.zona===2?[]:['detalle']),'sede','cuando','plan'];
 const det=()=>st.a.zona!==2&&st.a.detalle!=null?D[st.a.zona][st.a.detalle]:null;
 const objetivo=()=>det()?det()[2]:'que me orienten';
@@ -881,10 +880,13 @@ const draw=()=>{
       if(st.c.fn.length<2)errs.push([bad('fn'),'Escribí tu nombre.']);
       if(st.c.ln.length<2)errs.push([bad('ln'),'Escribí tu apellido.']);
       if(errs.length){$('#qErr').textContent=errs[0][1];$('#'+errs[0][0]).focus();return}
+      /* el primer «Enviar por WhatsApp» ya abre WhatsApp, en celular y en computadora (pedido de Tobias, 23/12).
+         Debajo queda la pantalla final, por si no se abrió o la persona vuelve */
       await sendLead();st.opened=false;
       const fs=f.querySelector('button[type=submit]');if(VT){vtClear();if(fs)fs.style.viewTransitionName='qcta'}
       vt(()=>{st.dir=VT?'vt':'';draw();const w=$('#qWa');if(VT&&w)w.style.viewTransitionName='qcta'});
-      if(st.opened)setTimeout(()=>{dl('contact_whatsapp',{lead_quality:prio(),auto:true});location.href=waUrl()},700);
+      /* 300 ms: alcanza para que salgan el píxel y el aviso al CRM antes de dejar la página */
+      if(st.opened)setTimeout(()=>{dl('contact_whatsapp',{lead_quality:prio(),auto:true});location.href=waUrl()},300);
     };
   }
 };
